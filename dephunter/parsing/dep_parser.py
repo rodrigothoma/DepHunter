@@ -1,0 +1,2 @@
+"Recebe o caminho do requirements.txt ou pyproject.toml. Ele abre esses arquivos, "
+"lê o texto e retorna um dicionário ou array com os nomes das bibliotecas que o dono do projeto diz que instalou, e as versões delas."

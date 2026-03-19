@@ -1,0 +1,2 @@
+"Um codigo que percorre os diretorios e subdiretorios procurando por arquivos .py e .ipynb, além do requirements.txt e do pyproject.toml "
+"e retorna uma lista de caminhos desses arquivos para serem usados no filter :)."

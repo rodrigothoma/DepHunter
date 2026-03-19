@@ -1,0 +1,2 @@
+"Recebe a lista de arquivos .py e .ipynb que passou pelo filtro. Ele abre o código-fonte de cada um desses arquivos e "
+"procura por linhas que tenham import X ou from Y import Z. Retorna uma lista de todas as bibliotecas que o código realmente está usando."
