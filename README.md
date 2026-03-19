@@ -22,7 +22,7 @@ O **DepHunter** é uma ferramenta de análise de dependências desenvolvida para
 ### 1. Clone o repositório
 Abra o terminal e rode:
 ```bash
-git clone [https://gitlab.unipampa.edu.br/ales/rp-iii-2026.1/grupo-02.git](https://gitlab.unipampa.edu.br/ales/rp-iii-2026.1/grupo-02.git)
+git clone https://gitlab.unipampa.edu.br/ales/rp-iii-2026.1/grupo-02.git
 cd dephunter
 ```
 
