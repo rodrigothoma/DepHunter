@@ -3,19 +3,27 @@
 
 def file_filter(all_paths, paths_to_ignore):
     important_files = []
+
+    # Itera sobre todos os caminhos
     for path in all_paths:
         ignore_path = False
+
+        # Itera sobre os termos a serem ignorados e verifica se esse termo está presente no caminho atual
         for ignore in paths_to_ignore:
             if ignore in path:
-                ignore_path = True
+                ignore_path = True 
                 break
+
+        # Caso não presente, adiciona o caminho à lista de arquivos importantes
         if not ignore_path:
             important_files.append(path)
+
+    # Retorna a lista de arquivos importantes
     return important_files
 
 
 
-# TESTE COM MOCK PARA O FILE FILTER, PARA TESTAR SE ELE REALMENTE IGNORA OS PATHS INUTEIS COMO TESTS E DOCS :)
+# TESTE COM MOCK PARA O FILE FILTER, PARA TESTAR SE ELE REALMENTE IGNORA OS PATHS INUTEIS COMO POR EXEMPLO: TESTS E DOCS
 if __name__ == "__main__":
     all_paths = [
         "projetodeteste/main.py",
@@ -24,10 +32,11 @@ if __name__ == "__main__":
         "docs/usage.md",
         "requirements.txt"
     ]
-    paths_to_ignore = ["tests", "docs"]
+    diretoriosInuteis = ["tests", "docs"]
 
-    resultado = file_filter(all_paths, paths_to_ignore)
+    resultado = file_filter(all_paths, diretoriosInuteis)
     
     print ("\n Arquivos filtrados: ")
     for path in resultado:
         print(f"- {path}")
+        
