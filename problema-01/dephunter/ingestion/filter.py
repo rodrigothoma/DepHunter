@@ -1,20 +1,30 @@
 "Pega a lista de caminhos enviadas pelo path_hunter, e filtra para uma array de paths dos arquivos que serão levados a etapa de parsing, apenas os arquivos úteis"
 "ignorando as pastas de tests e docs"
 
+from pathlib import Path
+
+ALLOWED_EXTENSIONS = {".py"}
+ALLOWED_FILENAMES = {"pyproject.toml", "requirements.txt"}
+
 def file_filter(all_paths, paths_to_ignore):
     important_files = []
 
     # Itera sobre todos os caminhos
     for path in all_paths:
+        p = Path(path)
         ignore_path = False
 
         # Itera sobre os termos a serem ignorados e verifica se esse termo está presente no caminho atual
-        for ignore in paths_to_ignore:
-            if ignore in path:
+        for ignored in paths_to_ignore:
+            if ignored in p.parts:
                 ignore_path = True 
                 break
+        
+        # Verifica se o arquivo é .py ou se é o pyproject ou o requirements
+        if p.suffix not in ALLOWED_EXTENSIONS and p.name not in ALLOWED_FILENAMES:
+            ignore_path = True
 
-        # Caso não presente, adiciona o caminho à lista de arquivos importantes
+        # Caso passe as verificações, adiciona o caminho à lista de arquivos importantes
         if not ignore_path:
             important_files.append(path)
 
@@ -30,7 +40,9 @@ if __name__ == "__main__":
         "projetodeteste/utils.py",
         "tests/test_main.py",
         "docs/usage.md",
-        "requirements.txt"
+        "requirements.txt",
+        "fade.png",
+        ".venvv/lib/python3.8/site-packages/__init__.py"
     ]
     diretoriosInuteis = ["tests", "docs", ".venv"]
 
