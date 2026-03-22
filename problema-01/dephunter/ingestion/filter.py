@@ -42,7 +42,7 @@ if __name__ == "__main__":
         "docs/usage.md",
         "requirements.txt",
         "fade.png",
-        ".venvv/lib/python3.8/site-packages/__init__.py"
+        ".venv/lib/python3.8/site-packages/__init__.py"
     ]
     diretoriosInuteis = ["tests", "docs", ".venv"]
 
