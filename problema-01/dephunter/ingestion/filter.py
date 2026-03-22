@@ -23,20 +23,19 @@ def file_filter(all_paths, paths_to_ignore):
 
 
 
-# TESTE COM MOCK PARA O FILE FILTER, PARA TESTAR SE ELE REALMENTE IGNORA OS PATHS INUTEIS COMO POR EXEMPLO: TESTS E DOCS
+# TESTE COM "MOCK" PARA O FILE FILTER, PARA TESTAR SE ELE REALMENTE IGNORA OS PATHS INUTEIS COMO POR EXEMPLO: TESTS E DOCS
 if __name__ == "__main__":
-    all_paths = [
+    caminhos = [
         "projetodeteste/main.py",
         "projetodeteste/utils.py",
         "tests/test_main.py",
         "docs/usage.md",
         "requirements.txt"
     ]
-    diretoriosInuteis = ["tests", "docs"]
+    diretoriosInuteis = ["tests", "docs", ".venv"]
 
-    resultado = file_filter(all_paths, diretoriosInuteis)
+    resultado = file_filter(caminhos, diretoriosInuteis)
     
     print ("\n Arquivos filtrados: ")
     for path in resultado:
         print(f"- {path}")
-        
