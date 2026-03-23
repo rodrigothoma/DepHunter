@@ -1,9 +1,4 @@
-"""
-Script responsável por filtrar os arquivos que serão levados para a etapa de parsing:
-Pega a lista de caminhos enviadas pelo path_hunter e filtra para uma array de paths dos arquivos 
-que serão levados a etapa de parsing, apenas os arquivos úteis, ignorando as pastas de tests e 
-docs por exemplo.
-"""
+
 
 from pathlib import Path
 
@@ -11,6 +6,20 @@ ALLOWED_EXTENSIONS = {".py", ".ipynb"}
 ALLOWED_FILENAMES = {"pyproject.toml", "requirements.txt"}
 
 def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
+    """
+    Filtra os arquivos que serão levados para a etapa de parsing.
+
+    Pega a lista de caminhos enviada pelo path_hunter e retorna uma lista de paths 
+    apenas com os arquivos úteis. Ele ignora diretórios indesejados (como pastas de 
+    tests e docs) e garante que apenas arquivos com extensões ou nomes permitidos passem.
+
+    Args:
+        all_paths (list[str]): Lista completa com os caminhos dos arquivos a serem analisados.
+        paths_to_ignore (list[str]): Lista de strings com os nomes das pastas que devem ser ignoradas.
+
+    Returns:
+        list[str]: Lista contendo apenas os caminhos dos arquivos importantes que passaram no filtro.
+    """
     important_files = []
 
     # Itera sobre todos os caminhos
