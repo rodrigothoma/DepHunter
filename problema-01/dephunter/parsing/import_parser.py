@@ -8,6 +8,10 @@ def extrair_imports(caminho_arquivo):
         for linha in arquivo:
             linha = linha.strip()  # remove espaços e quebras de linha
 
+            # ignora linhas vazias e comentários
+            if not linha or linha.startswith("#"):
+                continue
+
             # verifica se é um import simples
             if linha.startswith("import"):
                 partes = linha.split()
