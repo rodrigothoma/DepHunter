@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-ALLOWED_EXTENSIONS = {".py", ".ipynb"}
+ALLOWED_EXTENSIONS = {".py", ".ipynb", ".lock"}
 ALLOWED_FILENAMES = {"pyproject.toml", "requirements.txt"}
 
 def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
@@ -56,6 +56,7 @@ if __name__ == "__main__":
         "docs/usage.md",
         "requirements.txt",
         "fade.png",
+        "uv.lock",
         ".venv/lib/python3.8/site-packages/__init__.py"
     ]
     diretoriosInuteis = ["tests", "docs", ".venv"]
