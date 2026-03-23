@@ -1,12 +1,16 @@
-"Pega a lista de caminhos enviadas pelo path_hunter, e filtra para uma array de paths dos arquivos que serão levados a etapa de parsing, apenas os arquivos úteis"
-"ignorando as pastas de tests e docs"
+"""
+Script responsável por filtrar os arquivos que serão levados para a etapa de parsing:
+Pega a lista de caminhos enviadas pelo path_hunter e filtra para uma array de paths dos arquivos 
+que serão levados a etapa de parsing, apenas os arquivos úteis, ignorando as pastas de tests e 
+docs por exemplo.
+"""
 
 from pathlib import Path
 
-ALLOWED_EXTENSIONS = {".py"}
+ALLOWED_EXTENSIONS = {".py", ".ipynb"}
 ALLOWED_FILENAMES = {"pyproject.toml", "requirements.txt"}
 
-def file_filter(all_paths, paths_to_ignore):
+def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
     important_files = []
 
     # Itera sobre todos os caminhos
@@ -20,7 +24,7 @@ def file_filter(all_paths, paths_to_ignore):
                 ignore_path = True 
                 break
         
-        # Verifica se o arquivo é .py ou se é o pyproject ou o requirements
+        # Verifica se o arquivo é .py/.ipynb ou se é o pyproject ou o requirements
         if p.suffix not in ALLOWED_EXTENSIONS and p.name not in ALLOWED_FILENAMES:
             ignore_path = True
 
@@ -38,11 +42,12 @@ if __name__ == "__main__":
     caminhos = [
         "projetodeteste/main.py",
         "projetodeteste/utils.py",
+        "projetodeteste/seila.ipynb",
         "tests/test_main.py",
         "docs/usage.md",
         "requirements.txt",
         "fade.png",
-        ".venvv/lib/python3.8/site-packages/__init__.py"
+        ".venv/lib/python3.8/site-packages/__init__.py"
     ]
     diretoriosInuteis = ["tests", "docs", ".venv"]
 
