@@ -3,9 +3,7 @@ Ponto de entrada principal do DepHunter.
 Liga a Ingestão, o Parsing e a Análise em uma única esteira.
 """
 
-from dephunter.ingestion.ingestion_pipeline import run_ingestion
-from dephunter.parsing.parsing_pipeline import run_parsing
-from dephunter.analysis.zombie_analyzer import analyze_zombies
+from dephunter import run_ingestion, run_parsing, analyze_zombies
 
 
 def rodar_dephunter(caminho_zip: str):
