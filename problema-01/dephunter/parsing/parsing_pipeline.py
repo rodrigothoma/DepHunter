@@ -29,83 +29,75 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
         important_files: Dicionário vindo da etapa de Ingestão.
 
     Returns:
-        Um dicionário completo para a etapa de Análise.
+        Um dicionário completo para a etapa de Análise com chaves em inglês.
     """
 
-    imports_usados = set()
-    dependencias_declaradas = set()
-    versoes_instaladas = {}
-    info_pypi = {}
+    used_imports = set()
+    declared_dependencies = set()
+    installed_versions = {}
+    pypi_data = {}
 
     # Pega a lista de bibliotecas padrão do Python (ex: os, sys, datetime, json, re)
-    # Precisamos disso para não considerar essas bibliotecas como "Fantasmas" ou pesquisar no PyPI
-    libs_nativas = sys.stdlib_module_names
+    native_libs = sys.stdlib_module_names
 
     print("📖 1. Lendo os arquivos de código-fonte em busca de imports (AST)...")
-    for caminho in important_files.get("source_code", []):
-        # NOTA: O AST do Python não lê .ipynb (Jupyter) nativamente.
-
-        resultado = extrair_imports(caminho)
+    for path in important_files.get("source_code", []):
+        resultado = extrair_imports(path)
         if resultado and "imports" in resultado:
             for imp in resultado["imports"]:
-                if imp not in libs_nativas:
-                    imports_usados.add(imp)
+                if imp not in native_libs:
+                    used_imports.add(imp)
 
     # Variável dinâmica para guardar o nome do projeto alvo
-    nome_projeto = ""
+    target_project_name = ""
 
     print("📋 2. Lendo os arquivos de configuração declarados...")
     # Lendo TOML
-    for caminho in important_files.get("pyproject", []):
-        nome_projeto = obter_nome_projeto(caminho)
+    for path in important_files.get("pyproject", []):
+        target_project_name = obter_nome_projeto(path)
+        deps = ler_pyproject(path)
+        declared_dependencies.update(deps)
 
-        deps = ler_pyproject(caminho)
-        dependencias_declaradas.update(deps)
-
-    # Lendo Requirements (Pode conter dependências e versões exatas)
-    for caminho in important_files.get("requirements", []):
-        deps, versoes = ler_requirements(caminho)
-        dependencias_declaradas.update(deps)
-        versoes_instaladas.update(versoes)
+    # Lendo Requirements
+    for path in important_files.get("requirements", []):
+        deps, versions = ler_requirements(path)
+        declared_dependencies.update(deps)
+        installed_versions.update(versions)
 
     print("🔒 3. Lendo os arquivos de Lock (Versões Exatas)...")
-    for caminho in important_files.get("lockfile", []):
-        versoes = ler_uv_lock(caminho)
-        versoes_instaladas.update(versoes)
+    for path in important_files.get("lockfile", []):
+        versions = ler_uv_lock(path)
+        installed_versions.update(versions)
 
     print("🌐 4. Consultando o PyPI para pegar as últimas versões e datas...")
-    # Vamos consultar o PyPI apenas para as bibliotecas que achamos instaladas no lock
-    # e que não sejam o próprio nome do nosso projeto (dephunter)
-    for pacote, versao_atual in versoes_instaladas.items():
-        # Ignora o próprio pacote que estamos desenvolvendo se ele estiver no lock
-        if pacote == nome_projeto:
+    for package, current_version in installed_versions.items():
+        # Ignora o próprio pacote que estamos desenvolvendo
+        if package == target_project_name:
             continue
 
-        print(f"   -> Buscando dados de '{pacote}'...")
-        versao_recente, data_upload = obter_info_pypi(pacote)
+        print(f"   -> Buscando dados de '{package}'...")
+        recent_version, upload_date = obter_info_pypi(package)
 
-        info_pypi[pacote] = {
-            "versao_instalada": versao_atual,
-            "versao_mais_recente": versao_recente,
-            "data_lancamento_recente": data_upload,
+        pypi_data[package] = {
+            "installed_version": current_version,
+            "latest_version": recent_version,
+            "latest_release_date": upload_date,
         }
 
     print("✅ Parsing finalizado com sucesso!\n")
 
-    # Entrega o pacote de dados redondinho para a Análise!
+    # Entrega o pacote de dados redondinho para a Análise com chaves em INGLÊS!
     return {
-        "imports_usados": sorted(list(imports_usados)),
-        "dependencias_declaradas": sorted(list(dependencias_declaradas)),
-        "versoes_instaladas": versoes_instaladas,
-        "dados_pypi": info_pypi,
+        "used_imports": sorted(list(used_imports)),
+        "declared_dependencies": sorted(list(declared_dependencies)),
+        "installed_versions": installed_versions,
+        "pypi_data": pypi_data,
     }
 
 
 # BLOCO DE TESTE MOCK
 if __name__ == "__main__":
-    # Vamos simular a saída da Ingestão pegando arquivos reais do nosso projeto!
     mock_ingestion_output = {
-        # Coloque o caminho de alguns arquivos .py do seu projeto aqui:
         "source_code": ["problema-01/dephunter/parsing/pypi_client.py"],
         "requirements": [],
         "pyproject": ["problema-01/pyproject.toml"],
@@ -116,14 +108,12 @@ if __name__ == "__main__":
         resultado_parsing = run_parsing(mock_ingestion_output)
 
         print("=== RESULTADO DO PARSING PARA A ANÁLISE ===")
-        print(f"Imports Usados no Código: {resultado_parsing['imports_usados']}")
-        print(
-            f"Dependências Declaradas: {resultado_parsing['dependencias_declaradas']}"
-        )
+        print(f"Imports Usados no Código: {resultado_parsing['used_imports']}")
+        print(f"Dependências Declaradas: {resultado_parsing['declared_dependencies']}")
         print("\nDetalhes do PyPI:")
-        for pacote, info in resultado_parsing["dados_pypi"].items():
+        for pacote, info in resultado_parsing["pypi_data"].items():
             print(
-                f"- {pacote}: Instalado [{info['versao_instalada']}] | Mais Recente [{info['versao_mais_recente']}] | Data [{info['data_lancamento_recente']}]"
+                f"- {pacote}: Instalado [{info['installed_version']}] | Mais Recente [{info['latest_version']}] | Data [{info['latest_release_date']}]"
             )
 
     except Exception as e:

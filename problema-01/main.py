@@ -15,17 +15,18 @@ def rodar_dephunter(caminho_zip: str):
 
     dados_extraidos = run_parsing(arquivos_categorizados)
 
+    # Agora sim! Chaves do dicionário em inglês e parâmetros em inglês. Tudo perfeito!
     zumbis = analyze_zombies(
-        dependencias_declaradas=dados_extraidos["dependencias_declaradas"],
-        imports_usados=dados_extraidos["imports_usados"],
+        declared_dependencies=dados_extraidos["declared_dependencies"],
+        used_imports=dados_extraidos["used_imports"],
     )
 
     # O GRANDE RELATÓRIO
     print("\n===============================================")
     print("📊 RELATÓRIO PARCIAL DE DEPENDÊNCIAS")
     print("===============================================")
-    print(f"📦 Dependências Declaradas: {dados_extraidos['dependencias_declaradas']}")
-    print(f"📖 Imports Usados no Código: {dados_extraidos['imports_usados']}")
+    print(f"📦 Dependências Declaradas: {dados_extraidos['declared_dependencies']}")
+    print(f"📖 Imports Usados no Código: {dados_extraidos['used_imports']}")
     print(f"🧟 ZUMBIS ENCONTRADOS: {zumbis}")
     print("===============================================\n")
 
