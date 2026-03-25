@@ -1,3 +1,11 @@
+"""
+Módulo de Filtragem e Categorização de Arquivos.
+
+Responsável por receber todos os caminhos extraídos do projeto, limpar
+diretórios e extensões indesejadas (como lixos e pastas de teste), e
+separar os arquivos úteis em suas respectivas categorias para o Parsing.
+"""
+
 from pathlib import Path
 from dephunter.constants import ALLOWED_EXTENSIONS
 
@@ -8,16 +16,17 @@ def file_filter(
     """
     Filtra os arquivos que serão levados para a etapa de parsing.
 
-    Pega a lista de caminhos enviada pelo path_hunter e retorna uma lista de paths
-    apenas com os arquivos úteis. Ele ignora diretórios indesejados (como pastas de
-    tests e docs) e garante que apenas arquivos com extensões ou nomes permitidos passem.
+    Pega a lista de caminhos enviada pelo path_hunter e os categoriza em um
+    dicionário. Ele ignora diretórios indesejados (como pastas de tests e docs)
+    e garante que apenas arquivos com extensões ou nomes permitidos passem.
 
     Args:
         all_paths (list[str]): Lista completa com os caminhos dos arquivos a serem analisados.
         paths_to_ignore (list[str]): Lista de strings com os nomes das pastas que devem ser ignoradas.
 
     Returns:
-        list[str]: Lista contendo apenas os caminhos dos arquivos importantes que passaram no filtro.
+        dict[str, list[str]]: Dicionário contendo os caminhos dos arquivos divididos
+                              por categoria (source_code, requirements, pyproject, lockfile).
     """
     important_files = {
         "source_code": [],
