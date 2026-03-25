@@ -48,7 +48,7 @@ def run_ingestion(zip_path: str, custom_paths_to_ignore: list[str] = None) -> li
 
 # TESTE DO PIPELINE COMPLETO
 if __name__ == "__main__":
-    caminho_teste = "projeto_teste.zip"
+    caminho_teste = "problema-01/dephunter/ingestion/projeto_teste.zip"
 
     try:
         # Testando como se o usuário não tivesse mexido na GUI (usando padrão)

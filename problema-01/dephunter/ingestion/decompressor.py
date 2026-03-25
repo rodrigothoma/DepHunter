@@ -11,6 +11,7 @@ import zipfile
 import tempfile
 import os
 
+
 def extract_project(zip_file_path: str) -> str:
     """
     Recebe o caminho de um arquivo .zip, cria uma pasta temporária,
@@ -24,14 +25,18 @@ def extract_project(zip_file_path: str) -> str:
     """
 
     if not os.path.exists(zip_file_path):
-        raise FileNotFoundError("Erro: O arquivo não foi encontrado em "+ zip_file_path)
+        raise FileNotFoundError(
+            "Erro: O arquivo não foi encontrado em " + zip_file_path
+        )
 
     if not zipfile.is_zipfile(zip_file_path):
-        raise ValueError("Erro: O arquivo fornecido não é um .zip válido: "+ zip_file_path)
+        raise ValueError(
+            "Erro: O arquivo fornecido não é um .zip válido: " + zip_file_path
+        )
 
     temp_directory = tempfile.mkdtemp(prefix="projeto_analise_")
 
-    with zipfile.ZipFile(zip_file_path, 'r') as zip_ref:
+    with zipfile.ZipFile(zip_file_path, "r") as zip_ref:
         zip_ref.extractall(temp_directory)
 
     return temp_directory
@@ -39,10 +44,10 @@ def extract_project(zip_file_path: str) -> str:
 
 # Bloco de Teste Local
 if __name__ == "__main__":
-    caminho_teste_zip = "projeto_teste.zip"
+    caminho_teste_zip = "problema-01/dephunter/ingestion/projeto_teste.zip"
 
     try:
         pasta_criada = extract_project(caminho_teste_zip)
-        print("Projeto extraído na pasta temporária:\n"+pasta_criada)
+        print("Projeto extraído na pasta temporária:\n" + pasta_criada)
     except Exception as e:
         print(e)
