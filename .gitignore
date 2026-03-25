@@ -3,3 +3,4 @@ __pycache__/
 .vscode/
 .idea/
 problema-01/uv.lock
+problema-01/*.egg-info/
