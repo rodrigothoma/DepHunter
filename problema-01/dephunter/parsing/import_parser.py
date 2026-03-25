@@ -1,31 +1,55 @@
+import ast
+
+
 def extrair_imports(caminho_arquivo):
-    lista_imports = []
+    """
+    Lê um arquivo Python e usa a Árvore Sintática Abstrata (AST)
+    para extrair apenas os imports reais, ignorando comentários e strings.
+    """
+    lista_imports = set()  # Usamos 'set' para não ter imports duplicados!
 
-    # abre o arquivo para leitura
-    with open(caminho_arquivo, "r", encoding="utf-8") as arquivo:
-        
-        # percorre cada linha do arquivo
-        for linha in arquivo:
-            linha = linha.strip()  # remove espaços e quebras de linha
+    try:
+        # 1. Lê o código inteiro como uma grande string
+        with open(caminho_arquivo, "r", encoding="utf-8") as arquivo:
+            codigo_fonte = arquivo.read()
 
-            # ignora linhas vazias e comentários
-            if not linha or linha.startswith("#"):
-                continue
+        # 2. Transforma o texto em uma Árvore Sintática (A mágica do AST)
+        arvore = ast.parse(codigo_fonte)
 
-            # verifica se é um import simples
-            if linha.startswith("import"):
-                partes = linha.split()
-                if len(partes) > 1:
-                    lista_imports.append(partes[1])
+        # 3. Caminha pelos "galhos" da árvore procurando os nós de Import
+        for no in ast.walk(arvore):
 
-            # verifica se é um import com from
-            elif linha.startswith("from"):
-                partes = linha.split()
-                if len(partes) > 1:
-                    lista_imports.append(partes[1])
+            # Se for um "import modulo"
+            if isinstance(no, ast.Import):
+                for alias in no.names:
+                    # Pega apenas o pacote principal (ex: 'pandas.DataFrame' vira 'pandas')
+                    pacote_principal = alias.name.split(".")[0]
+                    lista_imports.add(pacote_principal)
 
-    # retorna os dados organizados
-    return {
-        "arquivo": caminho_arquivo,
-        "imports": lista_imports
-    }
+            # Se for um "from modulo import funcao"
+            elif isinstance(no, ast.ImportFrom):
+                if no.module:  # Garante que não é um import relativo vazio
+                    pacote_principal = no.module.split(".")[0]
+                    lista_imports.add(pacote_principal)
+
+    except SyntaxError:
+        print(
+            f"Aviso: Erro de sintaxe no arquivo {caminho_arquivo}. Ele será ignorado."
+        )
+    except Exception as e:
+        print(f"Erro ao ler {caminho_arquivo}: {e}")
+
+    # Retorna os dados organizados (convertendo o set de volta para lista)
+    return {"arquivo": caminho_arquivo, "imports": list(lista_imports)}
+
+
+# BLOCO DE TESTE
+if __name__ == "__main__":
+    # Teste rápido criando um arquivo falso
+    caminho_teste = "teste_ast.py"
+    with open(caminho_teste, "w", encoding="utf-8") as f:
+        f.write(
+            "import os\nfrom datetime import datetime\n# import requests (isso deve ser ignorado!)\n"
+        )
+
+    print(extrair_imports(caminho_teste))

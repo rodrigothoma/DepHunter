@@ -1,0 +1,6 @@
+pandas==2.0.0
+requests>=2.25.1
+# isso é um comentario ignorado
+numpy
+
+streamlit~=1.20.0

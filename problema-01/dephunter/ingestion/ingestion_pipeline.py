@@ -6,14 +6,16 @@ Funciona como o gerente da fábrica: ele liga as três máquinas
 até a lista final de arquivos úteis.
 """
 
-from decompressor import extract_project
-from path_hunter import hunt_paths
-from filter import file_filter
+from dephunter.ingestion.decompressor import extract_project
+from dephunter.ingestion.path_hunter import hunt_paths
+from dephunter.ingestion.filter import file_filter
 
 from dephunter.constants import DEFAULT_PATHS_TO_IGNORE
 
 
-def run_ingestion(zip_path: str, custom_paths_to_ignore: list[str] = None) -> list[str]:
+def run_ingestion(
+    zip_path: str, custom_paths_to_ignore: list[str] = None
+) -> dict[str, list[str]]:
     """
     Orquestra toda a etapa de ingestão de um projeto .zip.
 
@@ -48,22 +50,33 @@ def run_ingestion(zip_path: str, custom_paths_to_ignore: list[str] = None) -> li
 
 # TESTE DO PIPELINE COMPLETO
 if __name__ == "__main__":
+    # Se não estiver rodando apenas arrume o caminho a partir de sua pasta raiz :))
     caminho_teste = "problema-01/dephunter/ingestion/projeto_fake.zip"
     try:
         # Testando como se o usuário não tivesse mexido na GUI (usando padrão)
         print("=== TESTE 1: Comportamento Padrão ===")
         resultado_padrao = run_ingestion(caminho_teste)
-        for arquivo in resultado_padrao:
-            print(f"- {arquivo}")
+
+        for categoria, lista_arquivos in resultado_padrao.items():
+            print(f"\n--- {categoria.upper()} ---")
+            if not lista_arquivos:
+                print("  (Vazio)")
+            for arquivo in lista_arquivos:
+                print(f"  -> {arquivo}")
 
         # Testando como se o usuário tivesse adicionado a pasta "src" na GUI para ignorar
-        print("\n=== TESTE 2: Usuário alterando a regra na GUI ===")
+        print("\n\n=== TESTE 2: Usuário alterando a regra na GUI ===")
         lista_do_usuario = ["tests", "docs", ".venv", "__pycache__", "src", "docks"]
         resultado_customizado = run_ingestion(
             caminho_teste, custom_paths_to_ignore=lista_do_usuario
         )
-        for arquivo in resultado_customizado:
-            print(f"- {arquivo}")
+
+        for categoria, lista_arquivos in resultado_customizado.items():
+            print(f"\n--- {categoria.upper()} ---")
+            if not lista_arquivos:
+                print("  (Vazio)")
+            for arquivo in lista_arquivos:
+                print(f"  -> {arquivo}")
 
     except Exception as e:
         print(f"Deu erro na fábrica: {e}")

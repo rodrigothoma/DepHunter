@@ -2,7 +2,9 @@ from pathlib import Path
 from dephunter.constants import ALLOWED_EXTENSIONS
 
 
-def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
+def file_filter(
+    all_paths: list[str], paths_to_ignore: list[str]
+) -> dict[str, list[str]]:
     """
     Filtra os arquivos que serão levados para a etapa de parsing.
 
@@ -17,28 +19,40 @@ def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
     Returns:
         list[str]: Lista contendo apenas os caminhos dos arquivos importantes que passaram no filtro.
     """
-    important_files = []
+    important_files = {
+        "source_code": [],
+        "requirements": [],
+        "pyproject": [],
+        "lockfile": [],
+    }
 
-    # Itera sobre todos os caminhos
     for path in all_paths:
         p = Path(path)
         ignore_path = False
 
-        # Itera sobre os termos a serem ignorados e verifica se esse termo está presente no caminho atual
+        # Verifica se o termo a ser ignorado está presente no caminho atual
         for ignored in paths_to_ignore:
             if ignored in p.parts:
                 ignore_path = True
                 break
 
-        # Verifica se o arquivo é .py/.ipynb ou se é o pyproject ou o requirements
+        # Verifica se o arquivo tem uma extensão permitida
         if p.suffix not in ALLOWED_EXTENSIONS:
             ignore_path = True
 
-        # Caso passe as verificações, adiciona o caminho à lista de arquivos importantes
         if not ignore_path:
-            important_files.append(path)
+            file_name = p.name
 
-    # Retorna a lista de arquivos importantes
+            # Classifica o arquivo com base no nome ou extensão
+            if file_name == "requirements.txt":
+                important_files["requirements"].append(path)
+            elif file_name == "pyproject.toml":
+                important_files["pyproject"].append(path)
+            elif file_name == "uv.lock":
+                important_files["lockfile"].append(path)
+            elif p.suffix in {".py", ".ipynb"}:
+                important_files["source_code"].append(path)
+
     return important_files
 
 
@@ -59,6 +73,10 @@ if __name__ == "__main__":
 
     resultado = file_filter(caminhos, diretoriosInuteis)
 
-    print("\n Arquivos filtrados: ")
-    for path in resultado:
-        print(f"- {path}")
+    print("\n📦 Arquivos Categorizados e Filtrados:")
+    for categoria, lista_arquivos in resultado.items():
+        print(f"\n--- {categoria.upper()} ---")
+        if not lista_arquivos:
+            print("(Nenhum arquivo encontrado)")
+        for path in lista_arquivos:
+            print(f"{path}")

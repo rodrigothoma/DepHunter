@@ -1,0 +1,11 @@
+[[package]]
+name = "requests"
+version = "2.28.0"
+
+[[package]]
+name = "pandas"
+version = "2.2.0"
+
+[[package]]
+name = "flask"
+version = "3.0.0"

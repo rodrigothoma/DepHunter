@@ -1,0 +1,8 @@
+[project]
+name = "projeto_fake"
+version = "0.1.0"
+dependencies = [
+    "requests",
+    "pandas",
+    "flask"
+]
