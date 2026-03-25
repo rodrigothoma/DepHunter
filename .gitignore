@@ -2,4 +2,4 @@ problema-01/.venv/
 __pycache__/
 .vscode/
 .idea/
-uv.lock
+problema-01/uv.lock
