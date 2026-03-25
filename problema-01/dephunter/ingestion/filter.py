@@ -1,16 +1,13 @@
-
-
 from pathlib import Path
+from constants import ALLOWED_EXTENSIONS
 
-ALLOWED_EXTENSIONS = {".py", ".ipynb", ".lock"}
-ALLOWED_FILENAMES = {"pyproject.toml", "requirements.txt"}
 
 def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
     """
     Filtra os arquivos que serão levados para a etapa de parsing.
 
-    Pega a lista de caminhos enviada pelo path_hunter e retorna uma lista de paths 
-    apenas com os arquivos úteis. Ele ignora diretórios indesejados (como pastas de 
+    Pega a lista de caminhos enviada pelo path_hunter e retorna uma lista de paths
+    apenas com os arquivos úteis. Ele ignora diretórios indesejados (como pastas de
     tests e docs) e garante que apenas arquivos com extensões ou nomes permitidos passem.
 
     Args:
@@ -30,11 +27,11 @@ def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
         # Itera sobre os termos a serem ignorados e verifica se esse termo está presente no caminho atual
         for ignored in paths_to_ignore:
             if ignored in p.parts:
-                ignore_path = True 
+                ignore_path = True
                 break
-        
+
         # Verifica se o arquivo é .py/.ipynb ou se é o pyproject ou o requirements
-        if p.suffix not in ALLOWED_EXTENSIONS and p.name not in ALLOWED_FILENAMES:
+        if p.suffix not in ALLOWED_EXTENSIONS:
             ignore_path = True
 
         # Caso passe as verificações, adiciona o caminho à lista de arquivos importantes
@@ -43,7 +40,6 @@ def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:
 
     # Retorna a lista de arquivos importantes
     return important_files
-
 
 
 # TESTE COM "MOCK" PARA O FILE FILTER, PARA TESTAR SE ELE REALMENTE IGNORA OS PATHS INUTEIS COMO POR EXEMPLO: TESTS E DOCS
@@ -57,12 +53,12 @@ if __name__ == "__main__":
         "requirements.txt",
         "fade.png",
         "uv.lock",
-        ".venv/lib/python3.8/site-packages/__init__.py"
+        ".venv/lib/python3.8/site-packages/__init__.py",
     ]
     diretoriosInuteis = ["tests", "docs", ".venv"]
 
     resultado = file_filter(caminhos, diretoriosInuteis)
-    
-    print ("\n Arquivos filtrados: ")
+
+    print("\n Arquivos filtrados: ")
     for path in resultado:
         print(f"- {path}")

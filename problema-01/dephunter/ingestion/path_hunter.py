@@ -3,10 +3,9 @@ Arquivo responsável por percorrer o diretório do projeto e seus subdiretórios
 """
 
 import os
-from filter import file_filter
 
 
-def hunt_paths(directory: str, paths_to_ignore: list[str]) -> list[str]:
+def hunt_paths(directory: str) -> list[str]:
     """
     Percorre o diretório do projeto e seus subdiretórios, procurando por arquivos com as extensões .py, .ipynb, requirements.txt e pyproject.toml chamando a função file_filter, e retornando uma lista de caminhos desses arquivos.
     Args:
@@ -34,7 +33,7 @@ if __name__ == "__main__":
     print("\n=== Teste hunt_paths ===")
     caminho_teste = os.path.join(os.path.dirname(__file__), "test_directory")
     try:
-        resultado = hunt_paths(caminho_teste, ["tests", "docs"])
+        resultado = hunt_paths(caminho_teste)
         print("\nArquivos encontrados:")
         for path in resultado:
             print(f"- {path}")
