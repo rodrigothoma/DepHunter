@@ -1,5 +1,5 @@
 from pathlib import Path
-from constants import ALLOWED_EXTENSIONS
+from dephunter.constants import ALLOWED_EXTENSIONS
 
 
 def file_filter(all_paths: list[str], paths_to_ignore: list[str]) -> list[str]:

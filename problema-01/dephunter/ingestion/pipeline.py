@@ -10,7 +10,7 @@ from decompressor import extract_project
 from path_hunter import hunt_paths
 from filter import file_filter
 
-from constants import DEFAULT_PATHS_TO_IGNORE
+from dephunter.constants import DEFAULT_PATHS_TO_IGNORE
 
 
 def run_ingestion(zip_path: str, custom_paths_to_ignore: list[str] = None) -> list[str]:
