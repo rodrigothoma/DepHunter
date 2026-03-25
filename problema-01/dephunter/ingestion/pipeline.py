@@ -48,8 +48,7 @@ def run_ingestion(zip_path: str, custom_paths_to_ignore: list[str] = None) -> li
 
 # TESTE DO PIPELINE COMPLETO
 if __name__ == "__main__":
-    caminho_teste = "problema-01/dephunter/ingestion/projeto_teste.zip"
-
+    caminho_teste = "problema-01/dephunter/ingestion/projeto_fake.zip"
     try:
         # Testando como se o usuário não tivesse mexido na GUI (usando padrão)
         print("=== TESTE 1: Comportamento Padrão ===")
@@ -59,7 +58,7 @@ if __name__ == "__main__":
 
         # Testando como se o usuário tivesse adicionado a pasta "src" na GUI para ignorar
         print("\n=== TESTE 2: Usuário alterando a regra na GUI ===")
-        lista_do_usuario = ["tests", "docs", ".venv", "__pycache__", "src"]
+        lista_do_usuario = ["tests", "docs", ".venv", "__pycache__", "src", "docks"]
         resultado_customizado = run_ingestion(
             caminho_teste, custom_paths_to_ignore=lista_do_usuario
         )
