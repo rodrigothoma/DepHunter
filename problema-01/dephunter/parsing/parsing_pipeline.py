@@ -11,7 +11,10 @@ os leitores (parsers) para extrair:
 
 import sys
 
-from dephunter.parsing.import_parser import extract_imports
+from dephunter.parsing.import_parser import (
+    extract_notebook_imports,
+    extract_python_imports,
+)
 from dephunter.parsing.dep_parser import (
     read_requirements,
     read_pyproject,
@@ -40,14 +43,22 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
     native_libs = sys.stdlib_module_names
 
     print("📖 1. Lendo os arquivos de código-fonte em busca de imports (AST)...")
+
+    # Processa os scripts Python puros
     for path in important_files.get("source_code", []):
-        # Usando a função com nome novo
-        resultado = extract_imports(path)
+        resultado = extract_python_imports(path)
         if resultado and "imports" in resultado:
             for imp in resultado["imports"]:
                 if imp not in native_libs:
                     used_imports.add(imp)
 
+    # Processa os Notebooks Jupyter
+    for path in important_files.get("notebooks", []):
+        resultado = extract_notebook_imports(path)
+        if resultado and "imports" in resultado:
+            for imp in resultado["imports"]:
+                if imp not in native_libs:
+                    used_imports.add(imp)
     target_project_name = ""
 
     print("📋 2. Lendo os arquivos de configuração declarados...")

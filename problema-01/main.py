@@ -31,7 +31,7 @@ def rodar_dephunter(caminho_zip: str):
 
 if __name__ == "__main__":
     # Se quiser testar aí muda o caminho partindo da raiz do seu, o meu está repo_dephunter/problema-01../..
-    caminho_teste = "problema-01/dephunter/ingestion/projeto_fake.zip"
+    caminho_teste = "dephunter/ingestion/projeto_fake_2.zip"
 
     try:
         rodar_dephunter(caminho_teste)

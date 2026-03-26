@@ -7,7 +7,7 @@ def read_requirements(file_path: str) -> tuple[list[str], dict[str, str]]:
     Lê um requirements.txt.
     Retorna uma tupla com:
     1. Lista de dependências declaradas (ex: ['requests', 'pandas'])
-    2. Dicionário com versões exatas, se houver '==' (ex: {'pandas': '2.0.0'})
+    2. Dicionário com versões exigidas (ex: {'pandas': '2.0.0', 'requests': '2.31.0'})
     """
     declared = []
     exact_versions = {}
@@ -18,12 +18,16 @@ def read_requirements(file_path: str) -> tuple[list[str], dict[str, str]]:
                 if not line or line.startswith("#"):
                     continue
 
-                name = re.split(r"[=<>~!]", line)[0].strip()
+                # Divide a linha no primeiro sinal matemático que encontrar
+                parts = re.split(r"[=<>~!]+", line, maxsplit=1)
+                name = parts[0].strip()
+
                 if name:
                     declared.append(name)
 
-                    if "==" in line:
-                        version = line.split("==")[1].split(";")[0].strip()
+                    # Se a lista 'parts' tiver tamanho > 1, significa que havia uma versão declarada
+                    if len(parts) > 1:
+                        version = parts[1].split(";")[0].strip()
                         exact_versions[name] = version
 
     except Exception as e:
