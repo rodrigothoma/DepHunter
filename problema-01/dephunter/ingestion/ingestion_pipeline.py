@@ -25,58 +25,51 @@ def run_ingestion(
                                                       Se não for passada, usa o padrão.
 
     Returns:
-        list[str]: Lista contendo apenas os caminhos absolutos dos arquivos filtrados.
+        dict[str, list[str]]: Dicionário contendo os caminhos divididos por categoria.
     """
 
-    # Se o usuário não escolheu nada na tela (None), usamos o padrão de fábrica.
-    # Se ele escolheu, usamos a lista dele.
     if custom_paths_to_ignore is None:
         paths_to_ignore = DEFAULT_PATHS_TO_IGNORE
     else:
         paths_to_ignore = custom_paths_to_ignore
 
     print(f"📦 1. Extraindo o projeto '{zip_path}' para pasta temporária...")
-    pasta_extraida = extract_project(zip_path)
+    extracted_folder = extract_project(zip_path)
 
     print("🔍 2. Caçando todos os arquivos do projeto...")
-    todos_os_caminhos = hunt_paths(pasta_extraida)
+    all_found_paths = hunt_paths(extracted_folder)
 
     print("🧹 3. Filtrando diretórios indesejados e extensões incorretas...")
-    arquivos_finais = file_filter(todos_os_caminhos, paths_to_ignore)
+    final_files = file_filter(all_found_paths, paths_to_ignore)
 
     print("✅ Ingestão finalizada com sucesso!\n")
-    return arquivos_finais
+    return final_files
 
 
 # TESTE DO PIPELINE COMPLETO
 if __name__ == "__main__":
-    # Se não estiver rodando apenas arrume o caminho a partir de sua pasta raiz :))
-    caminho_teste = "problema-01/dephunter/ingestion/projeto_fake.zip"
+    test_path = "problema-01/dephunter/ingestion/projeto_fake.zip"
     try:
-        # Testando como se o usuário não tivesse mexido na GUI (usando padrão)
         print("=== TESTE 1: Comportamento Padrão ===")
-        resultado_padrao = run_ingestion(caminho_teste)
+        default_result = run_ingestion(test_path)
 
-        for categoria, lista_arquivos in resultado_padrao.items():
-            print(f"\n--- {categoria.upper()} ---")
-            if not lista_arquivos:
+        for category, file_list in default_result.items():
+            print(f"\n--- {category.upper()} ---")
+            if not file_list:
                 print("  (Vazio)")
-            for arquivo in lista_arquivos:
-                print(f"  -> {arquivo}")
+            for file in file_list:
+                print(f"  -> {file}")
 
-        # Testando como se o usuário tivesse adicionado a pasta "src" na GUI para ignorar
         print("\n\n=== TESTE 2: Usuário alterando a regra na GUI ===")
-        lista_do_usuario = ["tests", "docs", ".venv", "__pycache__", "src", "docks"]
-        resultado_customizado = run_ingestion(
-            caminho_teste, custom_paths_to_ignore=lista_do_usuario
-        )
+        user_list = ["tests", "docs", ".venv", "__pycache__", "src", "docks"]
+        custom_result = run_ingestion(test_path, custom_paths_to_ignore=user_list)
 
-        for categoria, lista_arquivos in resultado_customizado.items():
-            print(f"\n--- {categoria.upper()} ---")
-            if not lista_arquivos:
+        for category, file_list in custom_result.items():
+            print(f"\n--- {category.upper()} ---")
+            if not file_list:
                 print("  (Vazio)")
-            for arquivo in lista_arquivos:
-                print(f"  -> {arquivo}")
+            for file in file_list:
+                print(f"  -> {file}")
 
     except Exception as e:
         print(f"Deu erro na fábrica: {e}")

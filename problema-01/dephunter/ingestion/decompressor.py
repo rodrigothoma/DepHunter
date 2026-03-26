@@ -44,7 +44,7 @@ def extract_project(zip_file_path: str) -> str:
 
 # Bloco de Teste Local
 if __name__ == "__main__":
-    caminho_teste_zip = "problema-01/dephunter/ingestion/projeto_teste.zip"
+    caminho_teste_zip = "dephunter/ingestion/projeto_teste.zip"
 
     try:
         pasta_criada = extract_project(caminho_teste_zip)
