@@ -35,6 +35,9 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
         Um dicionário completo para a etapa de Análise com chaves em inglês.
     """
 
+    print("\n🕵️ DEBUG: O que a Ingestão encontrou de verdade?")
+    print(important_files, "\n")
+
     used_imports = set()
     declared_dependencies = set()
     installed_versions = {}

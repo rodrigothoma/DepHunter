@@ -5,39 +5,62 @@ retorna a versão mais recente e a data de lançamento. Ele não lê arquivos, s
 """
 
 import requests
+from dephunter.analysis.normalization import normalize_package
 
 
 def get_pypi_info(package_name: str):
-    url = f"https://pypi.org/pypi/{package_name}/json"
+    normalized = normalize_package(package_name)
 
-    try:
-        response = requests.get(url, timeout=5)  # Faz uma requisição HTTP do tipo GET
+    print(f"\n🔍 Buscando pacote: '{package_name}' (normalizado: '{normalized}')")
 
-        if response.status_code == 200:
+    names_to_try = []
 
-            api_data = (
-                response.json()
-            )  # Transforma o texto JSON em um Dicionário Python
+    if normalized != package_name:
+        names_to_try.append(normalized)
 
-            latest_version = api_data["info"][
-                "version"
-            ]  # Navega no Dicionário para extrair as chaves necessárias
+    names_to_try.append(package_name)
 
-            upload_date = api_data["releases"][latest_version][0]["upload_time"]
+    for name in names_to_try:
+        url = f"https://pypi.org/pypi/{name}/json"
 
-            return latest_version, upload_date
+        print(f"   🌐 Tentando PyPI com nome: '{name}'")
 
-        else:
-            return None, None
+        try:
+            response = requests.get(url, timeout=5)
 
-    except requests.RequestException as e:
-        print(f"Erro ao conectar com o PyPI para o pacote {package_name}: {e}")
-        return None, None
+            if response.status_code == 200:
+                data = response.json()
+
+                latest_version = data["info"]["version"]
+
+                releases = data.get("releases", {}).get(latest_version, [])
+                if releases:
+                    upload_date = releases[0].get("upload_time", "N/A")
+                else:
+                    upload_date = "N/A"
+
+                print(f"   ✅ Encontrado: {name}")
+                print(f"      📦 Versão mais recente: {latest_version}")
+                print(f"      📅 Data de upload: {upload_date}")
+
+                return latest_version, upload_date
+
+            else:
+                print(
+                    f"   ❌ Não encontrado com '{name}' (status {response.status_code})"
+                )
+
+        except requests.RequestException as e:
+            print(f"   ⚠️ Erro ao conectar com '{name}': {e}")
+            continue
+
+    print(f"   🚫 Pacote '{package_name}' não encontrado no PyPI")
+    return None, None
 
 
 if __name__ == "__main__":
-    version, date = get_pypi_info("requests")
+    version, date = get_pypi_info("sklearn")  # bom pra testar alias
     if version:
-        print(f"Biblioteca: requests | Versão: {version} | Data: {date}")
+        print(f"\n🎯 Resultado final -> Versão: {version} | Data: {date}")
     else:
-        print("Biblioteca não encontrada")
+        print("\n❌ Biblioteca não encontrada")

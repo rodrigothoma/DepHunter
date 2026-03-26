@@ -5,6 +5,13 @@ Responsável por cruzar as dependências declaradas nos arquivos de configuraç�
 com os imports reais do código para encontrar pacotes sem uso.
 """
 
+from dephunter.constants import PACKAGE_ALIASES
+
+
+def normalize_package(name: str) -> str:
+    """Normaliza nomes de pacotes usando aliases."""
+    return PACKAGE_ALIASES.get(name, name)
+
 
 def analyze_zombies(
     declared_dependencies: list[str], used_imports: list[str]
@@ -12,34 +19,40 @@ def analyze_zombies(
     """
     Identifica dependências 'zumbis': pacotes que foram declarados,
     mas NUNCA foram importados no código-fonte.
-
-    Args:
-        declared_dependencies (list[str]): Lista de pacotes do pyproject.toml/requirements.txt.
-        used_imports (list[str]): Lista de pacotes encontrados pelos imports no código.
-
-    Returns:
-        list[str]: Lista em ordem alfabética com os nomes das dependências zumbis.
     """
-    # Converte as listas para conjuntos (sets) para usar a matemática do Python
-    declared_set = set(declared_dependencies)
-    used_set = set(used_imports)
 
-    zombies = declared_set - used_set
+    # 🔥 Mapeia nome normalizado -> nome original
+    declared_map = {normalize_package(dep): dep for dep in declared_dependencies}
 
-    # Retorna uma lista em ordem alfabética dos "zumbis" encontrados
-    return sorted(list(zombies))
+    used_set = {normalize_package(imp) for imp in used_imports}
+
+    # Comparação usando nomes normalizados
+    zombies_normalized = set(declared_map.keys()) - used_set
+
+    # 🔥 Retorna nomes ORIGINAIS (melhor pro report)
+    zombies = [declared_map[z] for z in zombies_normalized]
+
+    return sorted(zombies)
 
 
-# TESTE COM "MOCK" PARA TESTAR SE TA FUNCIONANDO
+# TESTE COM "MOCK"
 if __name__ == "__main__":
     print(" Iniciando verificação\n")
 
-    # Simulando o que o Parsing vai entregar
-    mock_declared = ["requests", "pandas", "flask", "numpy", "python-dotenv"]
+    mock_declared = [
+        "requests",
+        "pandas",
+        "flask",
+        "numpy",
+        "python-dotenv",
+        "scikit-learn",
+    ]
+
     mock_used = [
         "requests",
         "pandas",
-    ]  # O dev usou requests e pandas, mas esqueceu o resto!
+        "sklearn",  # 🔥 caso real
+    ]
 
     print(f"Declaradas no TOML: {mock_declared}")
     print(f"Usadas no Código: {mock_used}\n")

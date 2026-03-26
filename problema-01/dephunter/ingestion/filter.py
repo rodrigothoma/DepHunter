@@ -31,6 +31,7 @@ def file_filter(
     important_files = {
         "source_code": [],
         "requirements": [],
+        "notebooks": [],
         "pyproject": [],
         "lockfile": [],
     }
@@ -59,8 +60,10 @@ def file_filter(
                 important_files["pyproject"].append(path)
             elif file_name == "uv.lock":
                 important_files["lockfile"].append(path)
-            elif p.suffix in {".py", ".ipynb"}:
+            elif p.suffix in {".py"}:
                 important_files["source_code"].append(path)
+            elif p.suffix in {".ipynb"}:
+                important_files["notebooks"].append(path)
 
     return important_files
 
