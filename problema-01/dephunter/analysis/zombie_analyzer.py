@@ -17,7 +17,7 @@ def analyze_zombies(
     mas NUNCA foram importados no código-fonte.
     """
 
-    # 🔥 Mapeia nome normalizado -> nome original
+    # Mapeia nome normalizado -> nome original
     declared_map = {normalize_package(dep): dep for dep in declared_dependencies}
 
     used_set = {normalize_package(imp) for imp in used_imports}
@@ -25,7 +25,7 @@ def analyze_zombies(
     # Comparação usando nomes normalizados
     zombies_normalized = set(declared_map.keys()) - used_set
 
-    # 🔥 Retorna nomes ORIGINAIS (melhor pro report)
+    # Retorna nomes originais
     zombies = [declared_map[z] for z in zombies_normalized]
 
     return sorted(zombies)
