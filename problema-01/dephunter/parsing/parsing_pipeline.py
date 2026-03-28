@@ -1,16 +1,4 @@
-"""
-Módulo de Orquestração (Pipeline) do Parsing.
-
-Ele recebe o dicionário de arquivos categorizados da Ingestão e aciona
-os leitores (parsers) para extrair:
-1. Imports reais (código-fonte)
-2. Dependências declaradas (pyproject.toml ou requirements.txt)
-3. Versões exatas instaladas (uv.lock ou requirements.txt)
-4. Informações de atualização no PyPI.
-"""
-
 import sys
-
 from dephunter.parsing.import_parser import (
     extract_notebook_imports,
     extract_python_imports,
@@ -21,87 +9,55 @@ from dephunter.parsing.dep_parser import (
     read_uv_lock,
     get_project_name,
 )
-from dephunter.parsing.pypi_client import get_pypi_info
 
 
 def run_parsing(important_files: dict[str, list[str]]) -> dict:
     """
-    Orquestra a extração de dependências e checagem de versões.
-
-    Args:
-        important_files: Dicionário vindo da etapa de Ingestão.
-
-    Returns:
-        Um dicionário completo para a etapa de Análise com chaves em inglês.
+    Extrai todos os dados brutos do projeto.
+    Lógica de filtragem e comparação delegada para o Analysis Pipeline.
     """
-
-    print("\n🕵️ DEBUG: O que a Ingestão encontrou de verdade?")
-    print(important_files, "\n")
-
-    used_imports = set()
-    declared_dependencies = set()
+    raw_imports = set()
+    declared_deps = set()
     installed_versions = {}
-    pypi_data = {}
 
-    native_libs = sys.stdlib_module_names
+    print("📖 1. Extraindo imports dos arquivos de código...")
 
-    print("📖 1. Lendo os arquivos de código-fonte em busca de imports (AST)...")
-
-    # Processa os scripts Python puros
+    # Processa scripts .py
     for path in important_files.get("source_code", []):
         resultado = extract_python_imports(path)
         if resultado and "imports" in resultado:
-            for imp in resultado["imports"]:
-                if imp not in native_libs:
-                    used_imports.add(imp)
+            raw_imports.update(resultado["imports"])
 
-    # Processa os Notebooks Jupyter
+    # Processa notebooks .ipynb
     for path in important_files.get("notebooks", []):
         resultado = extract_notebook_imports(path)
         if resultado and "imports" in resultado:
-            for imp in resultado["imports"]:
-                if imp not in native_libs:
-                    used_imports.add(imp)
-    target_project_name = ""
+            raw_imports.update(resultado["imports"])
 
-    print("📋 2. Lendo os arquivos de configuração declarados...")
-    # Lendo TOML
+    print("📋 2. Extraindo dependências declaradas e versões...")
+
+    project_name = ""
+    # Busca o nome do projeto e deps no TOML
     for path in important_files.get("pyproject", []):
-        # Usando as funções com nome novo
-        target_project_name = get_project_name(path)
-        deps = read_pyproject(path)
-        declared_dependencies.update(deps)
+        project_name = get_project_name(path)
+        declared_deps.update(read_pyproject(path))
 
-    # Lendo Requirements
+    # Busca deps e versões no requirements.txt
     for path in important_files.get("requirements", []):
         deps, versions = read_requirements(path)
-        declared_dependencies.update(deps)
+        declared_deps.update(deps)
         installed_versions.update(versions)
 
-    print("🔒 3. Lendo os arquivos de Lock (Versões Exatas)...")
+    # Busca versões exatas no lockfile (prioridade sobre o requirements)
     for path in important_files.get("lockfile", []):
-        versions = read_uv_lock(path)
-        installed_versions.update(versions)
+        lock_versions = read_uv_lock(path)
+        installed_versions.update(lock_versions)
 
-    print("🌐 4. Consultando o PyPI para pegar as últimas versões e datas...")
-    for package, current_version in installed_versions.items():
-        if package == target_project_name:
-            continue
-
-        print(f"   -> Buscando dados de '{package}'...")
-        recent_version, upload_date = get_pypi_info(package)
-
-        pypi_data[package] = {
-            "installed_version": current_version,
-            "latest_version": recent_version,
-            "latest_release_date": upload_date,
-        }
-
-    print("✅ Parsing finalizado com sucesso!\n")
+    print("✅ Parsing bruto finalizado!\n")
 
     return {
-        "used_imports": sorted(list(used_imports)),
-        "declared_dependencies": sorted(list(declared_dependencies)),
+        "project_name": project_name,
+        "raw_imports": list(raw_imports),
+        "declared_deps": list(declared_deps),
         "installed_versions": installed_versions,
-        "pypi_data": pypi_data,
     }

@@ -13,24 +13,23 @@ def rodar_dephunter(caminho_zip: str):
 
     dados_extraidos = run_parsing(arquivos_categorizados)
 
-    # Agora sim! Chaves do dicionário em inglês e parâmetros em inglês. Tudo perfeito!
     zumbis = analyze_zombies(
-        declared_dependencies=dados_extraidos["declared_dependencies"],
-        used_imports=dados_extraidos["used_imports"],
+        declared_dependencies=dados_extraidos["declared_deps"],
+        used_imports=dados_extraidos["raw_imports"],
     )
 
     # O GRANDE RELATÓRIO
     print("\n===============================================")
     print("📊 RELATÓRIO PARCIAL DE DEPENDÊNCIAS")
     print("===============================================")
-    print(f"📦 Dependências Declaradas: {dados_extraidos['declared_dependencies']}")
-    print(f"📖 Imports Usados no Código: {dados_extraidos['used_imports']}")
+    # Ajustando as chaves para os nomes que vêm do parsing_pipeline
+    print(f"📦 Dependências Declaradas: {dados_extraidos['declared_deps']}")
+    print(f"📖 Imports Usados no Código: {dados_extraidos['raw_imports']}")
     print(f"🧟 ZUMBIS ENCONTRADOS: {zumbis}")
     print("===============================================\n")
 
 
 if __name__ == "__main__":
-    # Se quiser testar aí muda o caminho partindo da raiz do seu, o meu está repo_dephunter/problema-01../..
     caminho_teste = "dephunter/ingestion/projeto_fake_2.zip"
 
     try:

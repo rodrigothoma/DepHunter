@@ -6,11 +6,7 @@ com os imports reais do código para encontrar pacotes sem uso.
 """
 
 from dephunter.constants import PACKAGE_ALIASES
-
-
-def normalize_package(name: str) -> str:
-    """Normaliza nomes de pacotes usando aliases."""
-    return PACKAGE_ALIASES.get(name, name)
+from dephunter.analysis.normalization import normalize_package
 
 
 def analyze_zombies(
@@ -51,7 +47,7 @@ if __name__ == "__main__":
     mock_used = [
         "requests",
         "pandas",
-        "sklearn",  # 🔥 caso real
+        "sklearn",
     ]
 
     print(f"Declaradas no TOML: {mock_declared}")
