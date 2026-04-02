@@ -1,0 +1,37 @@
+"""
+Módulo de Geração de Relatórios CSV.
+"""
+
+import csv
+import os
+
+
+def generate_csv_report(analysis_results: dict, output_path: str) -> None:
+    """
+    Gera um CSV onde cada linha é uma ocorrência encontrada pelos analisadores.
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+
+    with open(output_path, mode="w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        # Cabeçalho: Categoria, Pacote, Detalhes (Versão ou Arquivo)
+        writer.writerow(["Category", "Package", "Details"])
+
+        # Escreve Zumbis
+        for pkg in analysis_results["zombies"]:
+            writer.writerow(["Zombie", pkg, "Not used in code"])
+
+        # Escreve Fantasmas (mostrando os arquivos)
+        for pkg, files in analysis_results["ghosts"].items():
+            files_str = "|".join(files)
+            writer.writerow(["Ghost", pkg, f"Found in: {files_str}"])
+
+        # Escreve Desatualizados
+        for item in analysis_results["outdated"]:
+            if item.get("status") == "not_found":
+                writer.writerow(["Outdated", item["package"], "Not found on PyPI"])
+            else:
+                msg = f"{item['current_version']} -> {item['latest_version']}"
+                writer.writerow(["Outdated", item["package"], msg])
+
+    print(f"✅ Relatório CSV gerado em: {output_path}")
