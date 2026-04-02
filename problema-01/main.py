@@ -85,6 +85,8 @@ def rodar_dephunter(caminho_zip: str):
         print("  (✅ Tudo atualizado ou versões não especificadas.)")
     print("===============================================\n")
 
+    return relatorio
+
 
 if __name__ == "__main__":
     # Coloque aqui o caminho do .zip que você quer testar

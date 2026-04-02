@@ -1,65 +1,91 @@
-"""
-Interface Gráfica do DepHunter (Streamlit).
-
-Este módulo atua como o ponto de entrada da GUI, orquestrando as diferentes
-visões (views) do sistema e conectando a interface ao motor de análise.
-Seguindo a Regra de Implementação 05 (Modularização).
-"""
-
 import streamlit as st
+import os
 from main import rodar_dephunter
 from gui import upload_view, zombie_view, ghost_view, outdated_view, export_view
 
 
 def main():
-    """
-    Função principal que renderiza a estrutura do Streamlit.
-    Divide o trabalho em abas para facilitar a visualização dos relatórios.
-    """
-    st.set_page_config(
-        page_title="DepHunter Professional", page_icon="🛡️", layout="wide"
+    # 1. Configuração da Página (Título na aba do navegador)
+    st.set_page_config(page_title="DepHunter", page_icon="🛡️", layout="wide")
+
+    # --- ESTILIZAÇÃO CUSTOMIZADA (CSS) ---
+    st.markdown(
+        """
+        <style>
+        .main-title {
+            font-size: 50px;
+            font-weight: 800;
+            color: #FF4B4B; /* Vermelho Hunter */
+            text-align: center;
+            margin-bottom: 0px;
+        }
+        .sub-title {
+            font-size: 18px;
+            color: #808495;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        </style>
+        <div class="main-title">🛡️ DepHunter</div>
+        <div class="sub-title">Static Dependency Analysis Tool</div>
+    """,
+        unsafe_allow_html=True,
     )
 
-    st.title("🛡️ DepHunter Professional")
-    st.markdown("---")
+    # --- BARRA LATERAL ---
+    with st.sidebar:
+        st.header("⚙️ Painel de Controle")
+        demo_mode = st.checkbox(
+            "Ativar Modo de Demonstração",
+            help="Usa o projeto_fake_2.zip para teste rápido.",
+        )
 
-    # 1. Gerenciamento de Upload (Responsabilidade do Membro 2)
-    # A função render() deve retornar o caminho do arquivo zip após o upload
-    uploaded_zip_path = upload_view.render()
+        if demo_mode:
+            st.info(
+                "🚀 **Modo Demo Ativo**\n\nIgnorando upload externo e carregando banco de dados de teste."
+            )
+        st.markdown("---")
+        st.caption("Desenvolvido por: Grupo 02 - RP III")
 
+    # --- LÓGICA DE SELEÇÃO DE ARQUIVO ---
+    uploaded_zip_path = None
+
+    if demo_mode:
+        caminho_fake = "dephunter/ingestion/projeto_fake_2.zip"
+        if os.path.exists(caminho_fake):
+            uploaded_zip_path = caminho_fake
+        else:
+            st.error(f"❌ Erro: Arquivo {caminho_fake} não encontrado na raiz.")
+    else:
+        # Só mostra o componente de upload se NÃO for modo demo
+        uploaded_zip_path = upload_view.render()
+
+    # --- EXECUÇÃO DO MOTOR ---
     if uploaded_zip_path:
-        # Execução do Motor de Análise (Fases 1, 2 e 3)
-        with st.spinner("Analisando projeto e consultando PyPI..."):
+        with st.spinner("🔍 Hunter em ação: Analisando dependências..."):
             try:
+                # O motor precisa dar return relatorio no final!
                 results = rodar_dephunter(uploaded_zip_path)
 
-                st.success("Análise concluída com sucesso!")
+                st.toast("Análise concluída!", icon="✅")
 
-                # 2. Criação das Abas de Visualização (Regra de Relatório Visual)
+                # --- ABAS ESTILIZADAS ---
+                # Usando ícones mais limpos e sem o texto gigante
                 tab1, tab2, tab3, tab4 = st.tabs(
-                    [
-                        "🧟 Dependências Zumbis",
-                        "👻 Dependências Fantasmas",
-                        "⏳ Versões Desatualizadas",
-                        "💾 Exportar Relatórios",
-                    ]
+                    ["🧟 Zumbis", "👻 Fantasmas", "⏳ Versões", "💾 Exportar"]
                 )
 
-                # Renderização das visões específicas (Membros 3, 4, 5 e 6)
                 with tab1:
                     zombie_view.render(results["zombies"])
-
                 with tab2:
                     ghost_view.render(results["ghosts"])
-
                 with tab3:
                     outdated_view.render(results["outdated"])
-
                 with tab4:
                     export_view.render(results)
 
             except Exception as e:
-                st.error(f"Erro durante a análise: {e}")
+                st.error(f"🚨 Erro crítico no motor: {e}")
 
 
 if __name__ == "__main__":
