@@ -1,3 +1,11 @@
+"""
+Módulo de Orquestração do Parsing (Leitura de Dados).
+
+Responsável por receber os arquivos categorizados na fase de ingestão,
+extrair os imports diretos do código-fonte e mapear as dependências declaradas
+e suas versões a partir dos arquivos de configuração do projeto.
+"""
+
 import sys
 from dephunter.parsing.import_parser import (
     extract_notebook_imports,
@@ -16,7 +24,7 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
     Extrai todos os dados brutos do projeto.
     Lógica de filtragem e comparação delegada para o Analysis Pipeline.
     """
-    raw_imports = set()
+    import_map = {}
     declared_deps = set()
     installed_versions = {}
 
@@ -24,15 +32,21 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
 
     # Processa scripts .py
     for path in important_files.get("source_code", []):
-        resultado = extract_python_imports(path)
-        if resultado and "imports" in resultado:
-            raw_imports.update(resultado["imports"])
+        result = extract_python_imports(path)
+        if result and "imports" in result:
+            for imp in result["imports"]:
+                if imp not in import_map:
+                    import_map[imp] = set()
+                import_map[imp].add(result["arquivo"])
 
     # Processa notebooks .ipynb
     for path in important_files.get("notebooks", []):
-        resultado = extract_notebook_imports(path)
-        if resultado and "imports" in resultado:
-            raw_imports.update(resultado["imports"])
+        result = extract_notebook_imports(path)
+        if result and "imports" in result:
+            for imp in result["imports"]:
+                if imp not in import_map:
+                    import_map[imp] = set()
+                import_map[imp].add(result["arquivo"])
 
     print("📋 2. Extraindo dependências declaradas e versões...")
 
@@ -57,7 +71,8 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
 
     return {
         "project_name": project_name,
-        "raw_imports": list(raw_imports),
+        "raw_imports": list(import_map.keys()),
+        "import_map": import_map,
         "declared_deps": list(declared_deps),
         "installed_versions": installed_versions,
     }
