@@ -3,9 +3,13 @@ Ponto de entrada principal do DepHunter.
 Liga a Ingestão, o Parsing e a Análise em uma única esteira.
 """
 
-from dephunter.ingestion.ingestion_pipeline import run_ingestion
-from dephunter.parsing.parsing_pipeline import run_parsing
-from dephunter.analysis.analysis_pipeline import run_analysis
+from dephunter import (
+    run_ingestion,
+    run_parsing,
+    run_analysis,
+    generate_json_report,
+    generate_csv_report,
+)
 
 
 def rodar_dephunter(caminho_zip: str):
@@ -41,9 +45,6 @@ def rodar_dephunter(caminho_zip: str):
 
     # 4. GERAÇÃO DE RELATÓRIOS
     print("\n💾 Fase 4: Gravando relatórios em disco...")
-    from dephunter.report.json_reporter import generate_json_report
-    from dephunter.report.csv_reporter import generate_csv_report
-
     generate_json_report(relatorio, "dephunter/report/reports/analise.json")
     generate_csv_report(relatorio, "dephunter/report/reports/analise.csv")
 

@@ -1,1 +1,1 @@
-from .zombie_analyzer import analyze_zombies
+from .analysis_pipeline import run_analysis
