@@ -5,7 +5,6 @@ Responsável por cruzar as dependências declaradas nos arquivos de configuraç�
 com os imports reais do código para encontrar pacotes sem uso.
 """
 
-from dephunter.constants import PACKAGE_ALIASES
 from dephunter.analysis.normalization import normalize_package
 
 

@@ -1,3 +1,11 @@
+"""
+Módulo de Leitura de Arquivos de Configuração de Dependências.
+
+Responsável por varrer os arquivos de gerenciamento de pacotes
+(requirements.txt, pyproject.toml, uv.lock) para extrair o nome do projeto,
+a lista de dependências declaradas pelo desenvolvedor e as versões exatas fixadas.
+"""
+
 import re
 import tomllib
 

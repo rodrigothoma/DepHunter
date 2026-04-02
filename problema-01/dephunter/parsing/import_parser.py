@@ -1,3 +1,11 @@
+"""
+Módulo de Extração de Imports via AST.
+
+Responsável por analisar estaticamente (sem executar) os arquivos de
+código-fonte (.py e .ipynb) e mapear todas as bibliotecas importadas
+utilizando a Árvore de Sintaxe Abstrata (Abstract Syntax Tree - AST) do Python.
+"""
+
 import ast
 import json
 
