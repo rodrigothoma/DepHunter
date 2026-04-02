@@ -10,7 +10,6 @@ def hunt_paths(directory: str) -> list[str]:
     Percorre o diretório do projeto e seus subdiretórios, procurando por arquivos com as extensões .py, .ipynb, requirements.txt e pyproject.toml chamando a função file_filter, e retornando uma lista de caminhos desses arquivos.
     Args:
         directory (str): O diretório a ser percorrido.
-        paths_to_ignore (list[str]): Lista de caminhos a serem ignorados durante a busca.
     Returns:
         list[str]: Lista de caminhos dos arquivos encontrados.
     """
