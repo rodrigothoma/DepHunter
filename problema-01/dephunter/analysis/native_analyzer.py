@@ -9,26 +9,19 @@ import sys
 from dephunter.analysis.normalization import normalize_package
 
 
-def filter_native_and_project(raw_imports: list[str], project_name: str) -> list[str]:
+def analyze_native(raw_imports: list[str], project_name: str) -> list[str]:
     """
     Remove bibliotecas nativas e o próprio projeto da lista de imports.
     """
-    # Pega a lista oficial de módulos nativos da versão do Python que está rodando
     native_libs = sys.stdlib_module_names
-
     clean_imports = []
-
-    # Normaliza o nome do projeto para comparação
     normalized_project = normalize_package(project_name)
 
     for imp in raw_imports:
         norm_imp = normalize_package(imp)
 
-        # 1. Verifica se é uma biblioteca nativa do Python
         if norm_imp in native_libs:
             continue
-
-        # 2. Verifica se é o próprio projeto
         if norm_imp == normalized_project:
             continue
 
@@ -37,15 +30,43 @@ def filter_native_and_project(raw_imports: list[str], project_name: str) -> list
     return sorted(list(set(clean_imports)))
 
 
+def filter_import_map(import_map: dict, project_name: str) -> dict:
+    """
+    Limpa o dicionário de imports mapeados, removendo as chaves que
+    pertencem a bibliotecas nativas ou ao próprio projeto.
+    """
+    native_libs = sys.stdlib_module_names
+    normalized_project = normalize_package(project_name)
+
+    clean_map = {}
+    for imp, arquivos in import_map.items():
+        norm_imp = normalize_package(imp)
+
+        # Ignora se for nativo ou o próprio projeto
+        if norm_imp in native_libs or norm_imp == normalized_project:
+            continue
+
+        clean_map[imp] = arquivos
+
+    return clean_map
+
+
 # BLOCO DE TESTE MOCK
 if __name__ == "__main__":
     print("🧪 Testando Native Analyzer...")
 
-    mock_raw = ["os", "sys", "pandas", "requests", "projeto_fake", "math", "json"]
+    mock_raw = ["os", "sys", "pandas", "requests", "projeto_fake", "math"]
+    mock_map = {
+        "os": ["main.py"],
+        "pandas": ["analise.ipynb"],
+        "projeto_fake": ["utils.py"],
+    }
     mock_project = "projeto_fake"
 
-    resultado = filter_native_and_project(mock_raw, mock_project)
+    print("\n--- Teste de Lista ---")
+    resultado_lista = analyze_native(mock_raw, mock_project)
+    print(f"Limpos: {resultado_lista}")
 
-    print(f"Brutos: {mock_raw}")
-    print(f"Limpos (Apenas externos): {resultado}")
-    # Esperado: ['pandas', 'requests']
+    print("\n--- Teste de Mapa ---")
+    resultado_mapa = filter_import_map(mock_map, mock_project)
+    print(f"Mapa Limpo: {resultado_mapa}")
