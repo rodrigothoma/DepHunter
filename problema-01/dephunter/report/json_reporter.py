@@ -32,6 +32,11 @@ def build_json_report(analysis_results: dict) -> str:
 def generate_json_report(analysis_results: dict, output_path: str) -> None:
     """
     Transforma o dicionário de análise em um arquivo JSON estruturado.
+
+    Args:
+        analysis_results: dicionário com os resultados da análise.
+        output_path: caminho onde o arquivo JSON será salvo.
+
     """
     json_str = build_json_report(analysis_results)
 
