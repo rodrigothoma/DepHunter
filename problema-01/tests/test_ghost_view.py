@@ -18,7 +18,6 @@ def test_render_clean_project_apptest() -> None:
     def app_limpo() -> None:
         from gui.ghost_view import render 
         
-        # Tipagem explícita para o dicionário vazio
         empty_ghosts: dict[str, list[str]] = {}
         render(empty_ghosts)
 
@@ -40,7 +39,6 @@ def test_render_with_ghosts_apptest() -> None:
     def app_com_fantasmas() -> None:
         from gui.ghost_view import render
         
-        # Tipagem explícita para o dicionário com dados
         ghosts_data: dict[str, list[str]] = {
             "requests": ["src/api.py"],
             "pandas": ["src/data.py", "src/process.py"]
