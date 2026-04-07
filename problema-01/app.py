@@ -15,7 +15,7 @@ def main():
         .main-title {
             font-size: 50px;
             font-weight: 800;
-            color: #FF4B4B; /* Vermelho Hunter */
+            color: #FF4B4B; 
             text-align: center;
             margin-bottom: 0px;
         }
