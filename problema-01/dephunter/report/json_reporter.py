@@ -7,9 +7,15 @@ import os
 from datetime import datetime
 
 
-def generate_json_report(analysis_results: dict, output_path: str) -> None:
+def build_json_report(analysis_results: dict) -> str:
     """
-    Transforma o dicionário de análise em um arquivo JSON estruturado.
+    Monta e retorna o relatório JSON como string.
+
+    Args:
+        analysis_results: dicionário com os resultados da análise.
+
+    Returns:
+        str: string JSON formatada.
     """
     report = {
         "timestamp": datetime.now().isoformat(),
@@ -20,10 +26,18 @@ def generate_json_report(analysis_results: dict, output_path: str) -> None:
         },
         "details": analysis_results,
     }
+    return json.dumps(report, indent=4, ensure_ascii=False)
+
+
+def generate_json_report(analysis_results: dict, output_path: str) -> None:
+    """
+    Transforma o dicionário de análise em um arquivo JSON estruturado.
+    """
+    json_str = build_json_report(analysis_results)
 
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(report, f, indent=4, ensure_ascii=False)
+        f.write(json_str)
 
     print(f"✅ Relatório JSON gerado em: {output_path}")
