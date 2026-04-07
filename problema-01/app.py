@@ -86,6 +86,12 @@ def main():
 
             except Exception as e:
                 st.error(f"🚨 Erro crítico no motor: {e}")
+            
+            finally:
+                # --- LIXEIRA ---
+                # Garante que o .zip temporário seja apagado do disco (mas não apaga o arquivo do modo demo)
+                if not demo_mode and os.path.exists(uploaded_zip_path):
+                    os.remove(uploaded_zip_path)
 
 
 if __name__ == "__main__":
