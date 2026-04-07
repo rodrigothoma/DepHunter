@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-04-02T04:08:03.751840",
+    "timestamp": "2026-04-05T23:17:34.548407",
     "summary": {
         "zombies_count": 2,
         "ghosts_count": 0,
@@ -13,6 +13,12 @@
         "ghosts": {},
         "outdated": [
             {
+                "package": "pandas",
+                "current_version": "2.2.0",
+                "latest_version": "3.0.2",
+                "upload_date": "2026-03-31T06:46:08"
+            },
+            {
                 "package": "numpy",
                 "current_version": "1.26.0",
                 "latest_version": "2.4.4",
@@ -25,16 +31,10 @@
                 "upload_date": "2026-03-30T16:09:13"
             },
             {
-                "package": "python-dotenv",
-                "current_version": "1.0.0",
-                "latest_version": "1.2.2",
-                "upload_date": "2026-03-01T16:00:25"
-            },
-            {
-                "package": "pandas",
-                "current_version": "2.2.0",
-                "latest_version": "3.0.2",
-                "upload_date": "2026-03-31T06:46:08"
+                "package": "scikit-learn",
+                "current_version": "1.3.2",
+                "latest_version": "1.8.0",
+                "upload_date": "2025-12-10T07:07:39"
             },
             {
                 "package": "flask",
@@ -43,10 +43,10 @@
                 "upload_date": "2026-02-19T05:00:56"
             },
             {
-                "package": "scikit-learn",
-                "current_version": "1.3.2",
-                "latest_version": "1.8.0",
-                "upload_date": "2025-12-10T07:07:39"
+                "package": "python-dotenv",
+                "current_version": "1.0.0",
+                "latest_version": "1.2.2",
+                "upload_date": "2026-03-01T16:00:25"
             }
         ]
     }

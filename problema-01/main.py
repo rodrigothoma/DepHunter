@@ -23,22 +23,12 @@ def rodar_dephunter(caminho_zip: str):
     print("\n📖 Fase 2: Leitura de códigos e dependências...")
     dados_extraidos = run_parsing(arquivos_categorizados)
 
-    # --- A MÁGICA DA INTEGRAÇÃO ---
-    # Precisamos juntar a lista de nomes declarados com o dicionário de versões
-    # para passar tudo mastigado para a pipeline de Análise.
-    deps_para_analise = {}
-    for dep in dados_extraidos["declared_deps"]:
-        # Se achou a versão instalada, usa ela. Se não, avisa que é desconhecida.
-        deps_para_analise[dep] = dados_extraidos["installed_versions"].get(
-            dep, "Desconhecida"
-        )
-    # ------------------------------
-
-    # 3. ANÁLISE
+# 3. ANÁLISE
     print("\n🔬 Fase 3: Análise cruzada de dados...")
     relatorio = run_analysis(
         project_name=dados_extraidos.get("project_name", "projeto_desconhecido"),
-        declared_dependencies_dict=deps_para_analise,
+        declared_dependencies_list=dados_extraidos["declared_deps"],
+        installed_versions_dict=dados_extraidos["installed_versions"],
         used_dependencies_raw=dados_extraidos["raw_imports"],
         import_map=dados_extraidos["import_map"],
     )
