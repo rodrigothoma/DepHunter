@@ -23,7 +23,7 @@ def rodar_dephunter(caminho_zip: str):
     print("\n📖 Fase 2: Leitura de códigos e dependências...")
     dados_extraidos = run_parsing(arquivos_categorizados)
 
-# 3. ANÁLISE
+    # 3. ANÁLISE
     print("\n🔬 Fase 3: Análise cruzada de dados...")
     relatorio = run_analysis(
         project_name=dados_extraidos.get("project_name", "projeto_desconhecido"),
@@ -34,9 +34,9 @@ def rodar_dephunter(caminho_zip: str):
     )
 
     # 4. GERAÇÃO DE RELATÓRIOS
-    print("\n💾 Fase 4: Gravando relatórios em disco...")
-    generate_json_report(relatorio, "dephunter/report/reports/analise.json")
-    generate_csv_report(relatorio, "dephunter/report/reports/analise.csv")
+    # print("\n💾 Fase 4: Gravando relatórios em disco...")
+    # generate_json_report(relatorio, "dephunter/report/reports/analise.json")
+    # generate_csv_report(relatorio, "dephunter/report/reports/analise.csv")
 
     # O GRANDE RELATÓRIO FINAL
     print("\n===============================================")
