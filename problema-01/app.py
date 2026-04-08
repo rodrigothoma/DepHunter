@@ -38,6 +38,9 @@ def main():
     if "current_file" not in st.session_state:
         st.session_state.current_file = None
 
+    if "uploader_key" not in st.session_state:
+        st.session_state.uploader_key = 0
+
     # --- BARRA LATERAL ---
     with st.sidebar:
         st.header("⚙️ Painel de Controle")
@@ -47,6 +50,20 @@ def main():
             st.info(
                 "🚀 **Modo Demo Ativo**\n\nIgnorando upload externo e carregando banco de dados de teste."
             )
+
+        # Só mostra o botão de reset se já existir alguma análise feita
+        if st.session_state.analysis_results is not None:
+            st.markdown("---")
+            if st.button("🔄 Analisar Novo Projeto", use_container_width=True):
+                # Limpa as variáveis da memória (simulando um F5 no backend)
+                for key in ["analysis_results", "current_file", "last_uploaded_name", "temp_zip_path"]:
+                    st.session_state.pop(key, None)
+
+                st.session_state.uploader_key += 1
+                    
+                # Recarrega a página instantaneamente
+                st.rerun()
+                
         st.markdown("---")
         st.caption("Desenvolvido por: Grupo 02 - RP III")
 
@@ -78,6 +95,9 @@ def main():
                     )
                     st.session_state.current_file = uploaded_zip_path
                     st.toast("Análise concluída!", icon="✅")
+
+                    st.rerun()
+
                 except Exception as e:
                     st.error(f"🚨 Erro crítico no motor: {e}")
                     st.session_state.analysis_results = None
