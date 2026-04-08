@@ -33,11 +33,6 @@ def rodar_dephunter(caminho_zip: str):
         import_map=dados_extraidos["import_map"],
     )
 
-    # 4. GERAÇÃO DE RELATÓRIOS
-    print("\n💾 Fase 4: Gravando relatórios em disco...")
-    generate_json_report(relatorio, "dephunter/report/reports/analise.json")
-    generate_csv_report(relatorio, "dephunter/report/reports/analise.csv")
-
     # O GRANDE RELATÓRIO FINAL
     print("\n===============================================")
     print("📊 RELATÓRIO FINAL DE DEPENDÊNCIAS - DEPHUNTER")
