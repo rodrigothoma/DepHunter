@@ -5,17 +5,16 @@ from gui import upload_view, zombie_view, ghost_view, outdated_view, export_view
 
 
 def main():
-    # 1. Configuração da Página (Título na aba do navegador)
     st.set_page_config(page_title="DepHunter", page_icon="🛡️", layout="wide")
 
-    # --- ESTILIZAÇÃO CUSTOMIZADA (CSS) ---
+    # --- ESTILIZAÇÃO CUSTOMIZADA ---
     st.markdown(
         """
         <style>
         .main-title {
             font-size: 50px;
             font-weight: 800;
-            color: #FF4B4B; /* Vermelho Hunter */
+            color: #FF4B4B; 
             text-align: center;
             margin-bottom: 0px;
         }
@@ -32,13 +31,17 @@ def main():
         unsafe_allow_html=True,
     )
 
+    # --- INICIALIZAÇÃO DO ESTADO ---
+    # Guarda os resultados da análise para não rodar de novo à toa
+    if "analysis_results" not in st.session_state:
+        st.session_state.analysis_results = None
+    if "current_file" not in st.session_state:
+        st.session_state.current_file = None
+
     # --- BARRA LATERAL ---
     with st.sidebar:
         st.header("⚙️ Painel de Controle")
-        demo_mode = st.checkbox(
-            "Ativar Modo de Demonstração",
-            help="Usa o projeto_fake_2.zip para teste rápido.",
-        )
+        demo_mode = st.checkbox("Ativar Modo de Demonstração")
 
         if demo_mode:
             st.info(
@@ -57,41 +60,45 @@ def main():
         else:
             st.error(f"❌ Erro: Arquivo {caminho_fake} não encontrado na raiz.")
     else:
-        # Só mostra o componente de upload se NÃO for modo demo
+        # A responsabilidade do arquivo temporário e da lixeira agora é do upload_view
         uploaded_zip_path = upload_view.render()
 
-    # --- EXECUÇÃO DO MOTOR ---
+    # --- EXECUÇÃO DO MOTOR (AGORA COM CACHE NO SESSION STATE) ---
     if uploaded_zip_path:
-        with st.spinner("🔍 Hunter em ação: Analisando dependências..."):
-            try:
-                # O motor precisa dar return relatorio no final!
-                results = rodar_dephunter(uploaded_zip_path)
+        # Só roda o motor se o arquivo for novo ou se ainda não houver resultado
+        if (
+            uploaded_zip_path != st.session_state.current_file
+            or st.session_state.analysis_results is None
+        ):
+            with st.spinner("🔍 Hunter em ação: Analisando dependências..."):
+                try:
+                    # Roda a análise pesada APENAS UMA VEZ
+                    st.session_state.analysis_results = rodar_dephunter(
+                        uploaded_zip_path
+                    )
+                    st.session_state.current_file = uploaded_zip_path
+                    st.toast("Análise concluída!", icon="✅")
+                except Exception as e:
+                    st.error(f"🚨 Erro crítico no motor: {e}")
+                    st.session_state.analysis_results = None
 
-                st.toast("Análise concluída!", icon="✅")
+    # --- RENDERIZAÇÃO DAS ABAS ---
+    # Só desenha as abas se existir um resultado guardado na memória
+    if st.session_state.analysis_results:
+        results = st.session_state.analysis_results
 
-                # --- ABAS ESTILIZADAS ---
-                # Usando ícones mais limpos e sem o texto gigante
-                tab1, tab2, tab3, tab4 = st.tabs(
-                    ["🧟 Zumbis", "👻 Fantasmas", "⏳ Versões", "💾 Exportar"]
-                )
+        tab1, tab2, tab3, tab4 = st.tabs(
+            ["🧟 Zumbis", "👻 Fantasmas", "⏳ Versões", "💾 Exportar"]
+        )
 
-                with tab1:
-                    zombie_view.render(results["zombies"])
-                with tab2:
-                    ghost_view.render(results["ghosts"])
-                with tab3:
-                    outdated_view.render(results["outdated"])
-                with tab4:
-                    export_view.render(results)
-
-            except Exception as e:
-                st.error(f"🚨 Erro crítico no motor: {e}")
-            
-            finally:
-                # --- LIXEIRA ---
-                # Garante que o .zip temporário seja apagado do disco (mas não apaga o arquivo do modo demo)
-                if not demo_mode and os.path.exists(uploaded_zip_path):
-                    os.remove(uploaded_zip_path)
+        with tab1:
+            zombie_view.render(results["zombies"])
+        with tab2:
+            ghost_view.render(results["ghosts"])
+        with tab3:
+            outdated_view.render(results["outdated"])
+        with tab4:
+            export_view.render(results)
 
 
 if __name__ == "__main__":

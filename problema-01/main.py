@@ -23,7 +23,7 @@ def rodar_dephunter(caminho_zip: str):
     print("\n📖 Fase 2: Leitura de códigos e dependências...")
     dados_extraidos = run_parsing(arquivos_categorizados)
 
-# 3. ANÁLISE
+    # 3. ANÁLISE
     print("\n🔬 Fase 3: Análise cruzada de dados...")
     relatorio = run_analysis(
         project_name=dados_extraidos.get("project_name", "projeto_desconhecido"),
