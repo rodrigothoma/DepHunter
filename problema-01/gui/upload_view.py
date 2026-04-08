@@ -6,7 +6,9 @@ import os
 def render():
     st.subheader("Upload do Projeto")
     uploaded_file = st.file_uploader(
-        "Selecione o arquivo .zip para análise", type="zip"
+        "Selecione o arquivo .zip para análise", 
+        type="zip",
+        key=st.session_state.uploader_key
     )
 
     if uploaded_file is not None:
