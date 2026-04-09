@@ -75,7 +75,7 @@ def rodar_dephunter(caminho_zip: str, custom_paths_to_ignore: list[str] = None) 
 
 if __name__ == "__main__":
     # Coloque aqui o caminho do .zip que você quer testar
-    caminho_teste = "dephunter/ingestion/projeto_fake_2.zip"
+    caminho_teste = "projeto_demo/projeto_fake_2.zip"
 
     try:
         rodar_dephunter(caminho_teste)

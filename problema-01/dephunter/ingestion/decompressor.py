@@ -40,14 +40,3 @@ def extract_project(zip_file_path: str) -> str:
         zip_ref.extractall(temp_directory)
 
     return temp_directory
-
-
-# Bloco de Teste Local
-if __name__ == "__main__":
-    caminho_teste_zip = "dephunter/ingestion/projeto_teste.zip"
-
-    try:
-        pasta_criada = extract_project(caminho_teste_zip)
-        print("Projeto extraído na pasta temporária:\n" + pasta_criada)
-    except Exception as e:
-        print(e)

@@ -28,32 +28,3 @@ def analyze_zombies(
     zombies = [declared_map[z] for z in zombies_normalized]
 
     return sorted(zombies)
-
-
-# TESTE COM "MOCK"
-if __name__ == "__main__":
-    print(" Iniciando verificação\n")
-
-    mock_declared = [
-        "requests",
-        "pandas",
-        "flask",
-        "numpy",
-        "python-dotenv",
-        "scikit-learn",
-    ]
-
-    mock_used = [
-        "requests",
-        "pandas",
-        "sklearn",
-    ]
-
-    print(f"Declaradas no TOML: {mock_declared}")
-    print(f"Usadas no Código: {mock_used}\n")
-
-    resultado_zumbis = analyze_zombies(mock_declared, mock_used)
-
-    print(f"DEP. ZUMBIS ({len(resultado_zumbis)} encontradas):")
-    for zumbi in resultado_zumbis:
-        print(f"  - {zumbi}")

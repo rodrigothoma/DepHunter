@@ -56,11 +56,3 @@ def get_pypi_info(package_name: str):
 
     print(f"   🚫 Pacote '{package_name}' não encontrado no PyPI")
     return None, None
-
-
-if __name__ == "__main__":
-    version, date = get_pypi_info("sklearn")  # bom pra testar alias
-    if version:
-        print(f"\n🎯 Resultado final -> Versão: {version} | Data: {date}")
-    else:
-        print("\n❌ Biblioteca não encontrada")

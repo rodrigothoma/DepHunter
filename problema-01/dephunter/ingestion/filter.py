@@ -67,28 +67,3 @@ def file_filter(
 
     return important_files
 
-
-# TESTE COM "MOCK" PARA O FILE FILTER, PARA TESTAR SE ELE REALMENTE IGNORA OS PATHS INUTEIS COMO POR EXEMPLO: TESTS E DOCS
-if __name__ == "__main__":
-    caminhos = [
-        "projetodeteste/main.py",
-        "projetodeteste/utils.py",
-        "projetodeteste/seila.ipynb",
-        "tests/test_main.py",
-        "docs/usage.md",
-        "requirements.txt",
-        "fade.png",
-        "uv.lock",
-        ".venv/lib/python3.8/site-packages/__init__.py",
-    ]
-    diretoriosInuteis = ["tests", "docs", ".venv"]
-
-    resultado = file_filter(caminhos, diretoriosInuteis)
-
-    print("\n📦 Arquivos Categorizados e Filtrados:")
-    for categoria, lista_arquivos in resultado.items():
-        print(f"\n--- {categoria.upper()} ---")
-        if not lista_arquivos:
-            print("(Nenhum arquivo encontrado)")
-        for path in lista_arquivos:
-            print(f"{path}")

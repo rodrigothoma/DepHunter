@@ -104,20 +104,3 @@ def get_project_name(file_path: str) -> str:
     except Exception as e:
         print(f"Erro ao tentar ler o nome do projeto em {file_path}: {e}")
         return ""
-
-
-# --- BLOCO DE TESTES ---
-if __name__ == "__main__":
-    print("--- Testando os Parsers de Configuração ---")
-
-    test_toml_path = "pyproject.toml"
-    test_lock_path = "uv.lock"
-
-    print("\nLendo pyproject.toml (Dependências Declaradas):")
-    toml_declared = read_pyproject(test_toml_path)
-    print(toml_declared)
-
-    print("\nLendo uv.lock (Versões Exatas Instaladas):")
-    lock_versions = read_uv_lock(test_lock_path)
-    project_name = get_project_name("problema-01/pyproject.toml")
-    print(f"\nNome do Projeto Analisado: {project_name}")

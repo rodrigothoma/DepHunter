@@ -44,7 +44,7 @@ def main():
     uploaded_zip_path = None
 
     if demo_mode:
-        caminho_fake = "dephunter/ingestion/projeto_fake_2.zip"
+        caminho_fake = "projeto_demo/projeto_fake_2.zip"
         if os.path.exists(caminho_fake):
             uploaded_zip_path = caminho_fake
         else:

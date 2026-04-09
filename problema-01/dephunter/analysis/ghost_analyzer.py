@@ -36,27 +36,3 @@ def analyze_ghosts(declared_dependencies: list[str], import_map: dict) -> dict:
 
     return ghost_report
 
-
-# MOCK TEST BLOCK
-if __name__ == "__main__":
-    print(" Iniciando caçada aos Fantasmas...\n")
-
-    mock_declared = ["requests", "pandas", "scikit-learn"]
-    mock_used = {
-        "requests": ["file1.py"],
-        "pandas": ["file1.py"],
-        "flask": ["file2.py", "file4.py"],
-        "numpy": ["file2.py"],
-        "sklearn": ["file3.py"],
-    }
-
-    print(f"Declaradas no config: {mock_declared}")
-    print(f"Usadas no código: {mock_used}\n")
-
-    ghost_results = analyze_ghosts(mock_declared, mock_used)
-
-    print(f"DEP. FANTASMAS ({len(ghost_results)} encontradas):")
-    for ghost, arquivos in ghost_results.items():
-        print(f"  - {ghost}")
-        for arq in arquivos:
-            print(f"      📍 Encontrado em: {arq}")

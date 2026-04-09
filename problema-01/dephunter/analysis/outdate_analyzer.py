@@ -37,16 +37,3 @@ def analyze_outdated(local_dependencies: dict) -> list:
             )
 
     return outdated_packages
-
-
-if __name__ == "__main__":
-    # Teste manual para ver se a mágica acontece
-    test_deps = {"requests": "2.20.0"}
-
-    print("\n🚀 Iniciando teste do analisador de versões...")
-    resultados = analyze_outdated(test_deps)
-
-    if resultados:
-        print(f"✅ Sucesso! Encontrado: {resultados}")
-    else:
-        print("🤔 Nenhum pacote desatualizado ou erro na conexão.")

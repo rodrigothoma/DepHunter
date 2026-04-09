@@ -25,16 +25,3 @@ def hunt_paths(directory: str) -> list[str]:
             found_files.append(complete_file_path)
 
     return found_files
-
-
-if __name__ == "__main__":
-
-    print("\n=== Teste hunt_paths ===")
-    caminho_teste = os.path.join(os.path.dirname(__file__), "test_directory")
-    try:
-        resultado = hunt_paths(caminho_teste)
-        print("\nArquivos encontrados:")
-        for path in resultado:
-            print(f"- {path}")
-    except Exception as e:
-        print(e)

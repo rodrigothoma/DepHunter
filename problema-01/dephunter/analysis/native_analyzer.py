@@ -49,24 +49,3 @@ def filter_import_map(import_map: dict, project_name: str) -> dict:
         clean_map[imp] = arquivos
 
     return clean_map
-
-
-# BLOCO DE TESTE MOCK
-if __name__ == "__main__":
-    print("🧪 Testando Native Analyzer...")
-
-    mock_raw = ["os", "sys", "pandas", "requests", "projeto_fake", "math"]
-    mock_map = {
-        "os": ["main.py"],
-        "pandas": ["analise.ipynb"],
-        "projeto_fake": ["utils.py"],
-    }
-    mock_project = "projeto_fake"
-
-    print("\n--- Teste de Lista ---")
-    resultado_lista = analyze_native(mock_raw, mock_project)
-    print(f"Limpos: {resultado_lista}")
-
-    print("\n--- Teste de Mapa ---")
-    resultado_mapa = filter_import_map(mock_map, mock_project)
-    print(f"Mapa Limpo: {resultado_mapa}")
