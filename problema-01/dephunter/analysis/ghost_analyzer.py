@@ -1,8 +1,8 @@
 """
-Módulo de Análise de Dependências Fantasmas.
+Module for Ghost Dependencies Analysis.
 
-Responsável por encontrar pacotes que são importados e usados no código,
-mas NÃO estão declarados nos arquivos de configuração do projeto.
+Responsible for finding packages that are imported and used in the code,
+but are NOT declared in the project's configuration files.
 """
 
 from dephunter.analysis.normalization import normalize_package
@@ -10,29 +10,27 @@ from dephunter.analysis.normalization import normalize_package
 
 def analyze_ghosts(declared_dependencies: list[str], import_map: dict) -> dict:
     """
-    Identifica dependências 'fantasmas' usando nomes normalizados para evitar falsos positivos.
+    Identifies 'ghost' dependencies using normalized names to avoid false positives.
 
     Args:
-        declared_dependencies (list[str]): Lista de pacotes declarados nos arquivos de configuração.
-        import_map (dict): Dicionário mapeando os imports brutos para a lista de arquivos onde aparecem.
+        declared_dependencies (list[str]): List of packages declared in config files.
+        import_map (dict[str, list[str]]): Dictionary mapping raw imports to the list of files where they appear.
 
     Returns:
-        dict: Dicionário mapeando o nome do pacote fantasma para a lista de arquivos onde foi encontrado.
+        dict[str, list[str]]: Dictionary mapping the normalized ghost package name to a sorted list of files.
     """
     declared_normalized = {normalize_package(dep) for dep in declared_dependencies}
-    used_normalized = {normalize_package(imp) for imp in import_map.keys()}
+    
+    ghost_report: dict[str, set[str]] = {}
 
-    ghosts_normalized = used_normalized - declared_normalized
+    for raw_imp, files in import_map.items():
+        normalized_imp = normalize_package(raw_imp)
+        
+        if normalized_imp not in declared_normalized:
+            if normalized_imp not in ghost_report:
+                ghost_report[normalized_imp] = set()
+            
+            ghost_report[normalized_imp].update(files)
 
-    ghost_report = {}
-    for ghost in ghosts_normalized:
-        files_where_used = []
-        # Procura no mapa original quais arquivos importaram esse fantasma
-        for raw_imp, arquivos in import_map.items():
-            if normalize_package(raw_imp) == ghost:
-                files_where_used.extend(arquivos)
-
-        ghost_report[ghost] = sorted(list(set(files_where_used)))
-
-    return ghost_report
+    return {ghost: sorted(list(files)) for ghost, files in ghost_report.items()}
 
