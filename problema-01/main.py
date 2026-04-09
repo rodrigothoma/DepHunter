@@ -7,17 +7,17 @@ from dephunter import (
     run_ingestion,
     run_parsing,
     run_analysis,
-    generate_json_report,
-    generate_csv_report,
 )
 
 
-def rodar_dephunter(caminho_zip: str):
+def rodar_dephunter(caminho_zip: str, custom_paths_to_ignore: list[str] = None) -> dict:
     print("🚀 INICIANDO O DEP HUNTER 🚀\n")
 
     # 1. INGESTÃO
     print("📦 Fase 1: Ingestão de arquivos...")
-    arquivos_categorizados = run_ingestion(caminho_zip)
+    arquivos_categorizados = run_ingestion(
+        caminho_zip, custom_paths_to_ignore=custom_paths_to_ignore
+    )
 
     # 2. PARSING
     print("\n📖 Fase 2: Leitura de códigos e dependências...")
