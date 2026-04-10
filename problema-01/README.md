@@ -1,42 +1,44 @@
-# 🎯 DepHunter
+# 🛡️ DepHunter
 
-O **DepHunter** é uma ferramenta de análise de dependências desenvolvida para a disciplina de **Resolução de Problemas III (2026.1)** na Unipampa. Nosso objetivo é identificar "pacotes zumbis" (não utilizados) e dependências desatualizadas em projetos Python.
+**DepHunter** is a dependency analysis tool developed for the **Problem Solving III (2026.1)** course at Unipampa. Our goal is to identify "zombie packages" (unused), "ghost packages"(used but not declared) and outdated dependencies in Python projects.
 
 ---
 
-## 🚀 Funcionalidades (Planejadas)
-- [X] **Ingestion:** Upload e descompressão de projetos em formato `.zip`.
-- [X] **Parsing:** Identificação de bibliotecas no `requirements.txt` ou `pyproject.toml`.
-- [ ] **Analysis:** Análise de versões para identificar utilização de dependências fantasmas, zumbis ou desatualizadas.
-- [ ] **Report:** Geração de um relatório que contém as informações provenientes da análise.
+## 🚀 Features (Planned)
+- [X] **Ingestion:** Upload and extraction of projects in `.zip` format.
+- [X] **Parsing:** Identification of libraries within `requirements.txt` or `pyproject.toml`.
+- [X] **Analysis:** Version analysis to detect ghost, zombie, or outdated dependencies.
+- [X] **Report:** Generation of reports containing information derived from the analysis.
 
 ## 🛠️ Setup
-* **Linguagem:** [Python 3.13](https://www.python.org/)
-* **Gerenciador:** [uv](https://docs.astral.sh/uv/)
-* **Ambiente:** VSCode/PyCharm
+* **Language:** [Python 3.13](https://www.python.org/)
+* **Package Manager:** [uv](https://docs.astral.sh/uv/)
+* **Environment:** VSCode / PyCharm
 
 ---
 
-## 📦 Como rodar o projeto localmente
+## 📦 Running the Project Locally
 
-### 1. Clone o repositório
-Abra o terminal e rode:
+### 1. Clone the repository
+
+Open your terminal and run:
 ```bash
 git clone https://gitlab.unipampa.edu.br/ales/rp-iii-2026.1/grupo-02.git
-cd dephunter
 ```
 
-### 2. Sincronize o ambiente
+### 2. Sync the environment
+
 ```bash
 uv sync
 ```
 
-### 3. Ative o ambiente virtual
-- **No Linux/Mac (Bash/Zsh):** 
+### 3. Activate the virtual environment
+
+- **Linux/Mac (Bash/Zsh):**
 ```bash
 source .venv/bin/activate
 ```
-- **No Windows (PowerShell):** 
+- **Windows (PowerShell):**
 ```bash
 .venv\Scripts\activate
 ```
