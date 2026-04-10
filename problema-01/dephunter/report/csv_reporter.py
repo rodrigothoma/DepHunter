@@ -41,11 +41,6 @@ def build_csv_report(analysis_results: dict) -> str:
 def generate_csv_report(analysis_results: dict, output_path: str) -> None:
     """
     Gera um CSV onde cada linha é uma ocorrência encontrada pelos analisadores.
-    
-    Args:
-        analysis_results: dicionário com os resultados da análise.
-        output_path: caminho onde o arquivo CSV será salvo.
-
     """
     csv_str = build_csv_report(analysis_results)
 
