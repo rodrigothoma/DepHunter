@@ -1,10 +1,10 @@
 """
-Módulo responsável pela etapa inicial de ingestão de dados.
+Module responsible for the initial data ingestion stage.
 
-Contém a função que descomprime o projeto a ser analisado. Ele cria uma
-pasta temporária para armazenar os arquivos descomprimidos e retorna o
-caminho dessa pasta para ser utilizado posteriormente no módulo `path_hunter`,
-que buscará os arquivos úteis.
+It contains the function that decompresses the project to be analyzed. It creates a
+temporary directory to store the extracted files and returns the path to this 
+directory to be used later by the `path_hunter` module, which will search for 
+relevant files.
 """
 
 import zipfile
@@ -14,40 +14,29 @@ import os
 
 def extract_project(zip_file_path: str) -> str:
     """
-    Recebe o caminho de um arquivo .zip, cria uma pasta temporária,
-    extrai o conteúdo e retorna o caminho absoluto dessa nova pasta.
+    Takes the path to a .zip file, creates a temporary directory,
+    extracts its contents, and returns the absolute path to this new directory.
 
     Args:
-        zip_file_path (str): O caminho do arquivo .zip a ser analisado.
+        zip_file_path (str): The path to the .zip file to be analyzed.
 
     Returns:
-        str: O caminho do diretório temporário com os arquivos extraídos.
+        str: The absolute path of the temporary directory containing the extracted files.
+
+    Raises:
+        FileNotFoundError: If the specified zip file does not exist.
+        ValueError: If the provided file is not a valid .zip archive.
     """
 
     if not os.path.exists(zip_file_path):
-        raise FileNotFoundError(
-            "Erro: O arquivo não foi encontrado em " + zip_file_path
-        )
+        raise FileNotFoundError(f"Error: The file was not found at {zip_file_path}")
 
     if not zipfile.is_zipfile(zip_file_path):
-        raise ValueError(
-            "Erro: O arquivo fornecido não é um .zip válido: " + zip_file_path
-        )
-
-    temp_directory = tempfile.mkdtemp(prefix="projeto_analise_")
+        raise ValueError(f"Error: The provided file is not a valid .zip archive: {zip_file_path}")
+    
+    temp_directory = tempfile.mkdtemp(prefix="analysis_project_")
 
     with zipfile.ZipFile(zip_file_path, "r") as zip_ref:
         zip_ref.extractall(temp_directory)
 
     return temp_directory
-
-
-# Bloco de Teste Local
-if __name__ == "__main__":
-    caminho_teste_zip = "dephunter/ingestion/projeto_teste.zip"
-
-    try:
-        pasta_criada = extract_project(caminho_teste_zip)
-        print("Projeto extraído na pasta temporária:\n" + pasta_criada)
-    except Exception as e:
-        print(e)

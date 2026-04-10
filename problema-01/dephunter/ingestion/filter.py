@@ -55,3 +55,4 @@ def file_filter(
             important_files[category].append(path)
 
     return important_files
+
