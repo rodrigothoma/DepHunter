@@ -22,6 +22,7 @@ def render(outdated_list: list) -> None:
     if outdated_items:
         st.dataframe(outdated_items, width="stretch")
 
+
     if not_found_items:
         st.warning(
             f"Could not find {len(not_found_items)} package(s) on PyPI for verification."
