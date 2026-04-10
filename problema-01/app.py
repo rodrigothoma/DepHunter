@@ -1,6 +1,6 @@
 import streamlit as st
 import os
-from main import rodar_dephunter
+from main import run_dephunter
 from gui import (
     upload_view,
     zombie_view,
@@ -14,7 +14,7 @@ from gui import (
 def main():
     st.set_page_config(page_title="DepHunter", page_icon="🛡️", layout="wide")
 
-    # --- ESTILIZAÇÃO CUSTOMIZADA ---
+    # --- CUSTOM STYLING ---
     st.markdown(
         """
         <style>
@@ -27,7 +27,7 @@ def main():
         unsafe_allow_html=True,
     )
 
-    # --- INICIALIZAÇÃO DO ESTADO ---
+    # --- STATE INITIALIZATION ---
     if "analysis_results" not in st.session_state:
         st.session_state.analysis_results = None
     if "current_file" not in st.session_state:
@@ -37,10 +37,10 @@ def main():
     if "paths_to_ignore" not in st.session_state:
         st.session_state.paths_to_ignore = ["tests", "docs", ".venv", "__pycache__"]
 
-    # --- RENDERIZAÇÃO DA BARRA LATERAL ---
+    # --- SIDEBAR RENDERING ---
     demo_mode = sidebar_view.render()
 
-    # --- LÓGICA DE SELEÇÃO DE ARQUIVO ---
+    # --- FILE SELECTION LOGIC ---
     uploaded_zip_path = None
 
     if demo_mode:
@@ -48,34 +48,34 @@ def main():
         if os.path.exists(caminho_fake):
             uploaded_zip_path = caminho_fake
         else:
-            st.error(f"❌ Erro: Arquivo {caminho_fake} não encontrado na raiz.")
+            st.error(f"❌ Error: File {fake_path} not found in root.")
     else:
         uploaded_zip_path = upload_view.render()
 
-    # --- EXECUÇÃO DO MOTOR ---
+    # --- ENGINE EXECUTION ---
     if uploaded_zip_path:
         if (
             uploaded_zip_path != st.session_state.current_file
             or st.session_state.analysis_results is None
         ):
-            with st.spinner("🔍 Hunter em ação: Analisando dependências..."):
+            with st.spinner("🔍 Hunter in action: Analyzing dependencies..."):
                 try:
-                    st.session_state.analysis_results = rodar_dephunter(
-                        caminho_zip=uploaded_zip_path,
+                    st.session_state.analysis_results = run_dephunter(
+                        zip_path=uploaded_zip_path,
                         custom_paths_to_ignore=st.session_state.paths_to_ignore,
                     )
                     st.session_state.current_file = uploaded_zip_path
-                    st.toast("Análise concluída com sucesso!", icon="✅")
+                    st.toast("Analysis completed successfully!", icon="✅")
                     st.rerun()
                 except Exception as e:
-                    st.error(f"🚨 Erro crítico no motor: {e}")
+                    st.error(f"🚨 Critical engine error: {e}")
                     st.session_state.analysis_results = None
 
-    # --- RENDERIZAÇÃO DAS ABAS ---
+    # --- TABS RENDERING ---
     if st.session_state.analysis_results:
         results = st.session_state.analysis_results
         tab1, tab2, tab3, tab4 = st.tabs(
-            ["🧟 Zumbis", "👻 Fantasmas", "⏳ Versões", "💾 Exportar"]
+            ["🧟 Zombies", "👻 Ghosts", "⏳ Outdated", "💾 Export"]
         )
 
         with tab1:

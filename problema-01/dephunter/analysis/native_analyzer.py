@@ -1,8 +1,8 @@
 """
-Módulo de Filtragem de Imports Nativos e do Próprio Projeto.
+Native and Project Imports Filtering Module.
 
-Responsável por limpar a lista de imports brutos, removendo o que pertence
-à biblioteca padrão do Python e o que é o próprio nome do projeto analisado.
+Responsible for cleaning the raw imports list, removing what belongs
+to the Python standard library and what is the analyzed project's own name.
 """
 
 import sys
@@ -11,7 +11,7 @@ from dephunter.analysis.normalization import normalize_package
 
 def analyze_native(raw_imports: list[str], project_name: str) -> list[str]:
     """
-    Remove bibliotecas nativas e o próprio projeto da lista de imports.
+    Removes native libraries and the project itself from the imports list.
     """
     native_libs = sys.stdlib_module_names
     clean_imports = []
@@ -32,20 +32,20 @@ def analyze_native(raw_imports: list[str], project_name: str) -> list[str]:
 
 def filter_import_map(import_map: dict, project_name: str) -> dict:
     """
-    Limpa o dicionário de imports mapeados, removendo as chaves que
-    pertencem a bibliotecas nativas ou ao próprio projeto.
+    Cleans the mapped imports dictionary, removing keys that
+    belong to native libraries or the project itself.
     """
     native_libs = sys.stdlib_module_names
     normalized_project = normalize_package(project_name)
 
     clean_map = {}
-    for imp, arquivos in import_map.items():
+    for imp, files in import_map.items():
         norm_imp = normalize_package(imp)
 
-        # Ignora se for nativo ou o próprio projeto
+        # Ignores if native or the project itself
         if norm_imp in native_libs or norm_imp == normalized_project:
             continue
 
-        clean_map[imp] = arquivos
+        clean_map[imp] = files
 
     return clean_map

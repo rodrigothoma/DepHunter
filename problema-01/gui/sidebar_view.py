@@ -1,6 +1,6 @@
 """
-Módulo de Visualização da Barra Lateral (Sidebar).
-Responsável pelas configurações do usuário, informações do projeto e controles.
+Sidebar View Module.
+Responsible for user settings, project information, and controls.
 """
 
 import streamlit as st
@@ -10,62 +10,60 @@ from dephunter.constants import DEFAULT_PATHS_TO_IGNORE
 
 def render() -> bool:
     """
-    Renderiza a barra lateral e retorna o status do Modo Demo.
+    Renders the sidebar and returns the Demo Mode status.
     """
     with st.sidebar:
-        st.header("⚙️ Menu Principal")
+        st.header("⚙️ Main Menu")
 
-        # 1. ABA DE CONFIGURAÇÕES
-        with st.expander("🛠️ Configurações da Análise", expanded=False):
-            st.write("Defina as pastas que o motor deve ignorar:")
+        # 1. SETTINGS TAB
+        with st.expander("🛠️ Analysis Settings", expanded=False):
+            st.write("Define the folders the engine should ignore:")
 
-            modo_filtro = st.radio(
-                "Modo de Filtro:", options=["Padrão", "Personalizado"], horizontal=True
+            filter_mode = st.radio(
+                "Filter Mode:", options=["Default", "Custom"], horizontal=True
             )
 
-            if modo_filtro == "Padrão":
+            if filter_mode == "Default":
                 st.session_state.paths_to_ignore = DEFAULT_PATHS_TO_IGNORE.copy()
-                st.info(f"Fixado: {', '.join(DEFAULT_PATHS_TO_IGNORE)}")
+                st.info(f"Fixed: {', '.join(DEFAULT_PATHS_TO_IGNORE)}")
             else:
-                texto_pastas = st.text_input(
-                    "Diretórios ignorados (separados por vírgula):",
+                text_folders = st.text_input(
+                    "Ignored directories (comma-separated):",
                     value=", ".join(st.session_state.paths_to_ignore),
                 )
 
-                if texto_pastas:
+                if text_folders:
                     st.session_state.paths_to_ignore = [
-                        p.strip() for p in texto_pastas.split(",") if p.strip()
+                        p.strip() for p in text_folders.split(",") if p.strip()
                     ]
 
             st.caption(
-                "Pastas como testes e ambientes virtuais costumam gerar falsos positivos."
+                "Folders like tests and virtual environments often generate false positives."
             )
 
-        # 2. ABA SOBRE O PROJETO
-        with st.expander("ℹ️ Sobre o DepHunter", expanded=False):
+        # 2. ABOUT TAB
+        with st.expander("ℹ️ About DepHunter", expanded=False):
             st.markdown(
                 """
-            **DepHunter** é uma ferramenta de análise estática focada em manter a saúde de projetos Python.
+            **DepHunter** is a static analysis tool focused on maintaining the health of Python projects.
             
-            **Funcionalidades:**
-            - 🧟 Caça de pacotes Zumbis
-            - 👻 Detecção de pacotes Fantasmas
-            - ⏳ Verificação de atualizações no PyPI
+            **Features:**
+            - 🧟 Zombie package hunting
+            - 👻 Ghost package detection
+            - ⏳ PyPI updates verification
             
-            Desenvolvido por: **Grupo 02 - RP III**
+            Developed by: **Group 02 - RP III**
             """
             )
 
         st.markdown("---")
-        st.subheader("🖥️ Comandos")
+        st.subheader("🖥️ Controls")
 
-        demo_mode = st.button(
-            "🚀 Iniciar Análise de Demonstração", use_container_width=True
-        )
+        demo_mode = st.button("🚀 Start Demo Analysis", width="stretch")
 
-        # Botão de Reset
+        # Reset Button
         if st.session_state.analysis_results is not None:
-            if st.button("🔄 Analisar Novo Projeto", use_container_width=True):
+            if st.button("🔄 Analyze New Project", width="stretch"):
                 for key in [
                     "analysis_results",
                     "current_file",
