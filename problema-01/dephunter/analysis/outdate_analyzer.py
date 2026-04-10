@@ -1,8 +1,8 @@
 """
-Módulo de Análise de Dependências Desatualizadas.
+Outdated Dependencies Analysis Module.
 
-Responsável por consultar a API do PyPI e verificar se as versões das
-dependências locais do projeto estão obsoletas em relação aos lançamentos mais recentes.
+Responsible for querying the PyPI API and checking if the local
+project dependency versions are obsolete compared to the latest releases.
 """
 
 from packaging.version import parse
@@ -11,16 +11,22 @@ from dephunter.parsing.pypi_client import get_pypi_info
 
 def analyze_outdated(local_dependencies: dict) -> list:
     """
-    Cruza as versões locais das dependências com os dados do PyPI.
-    Ignora pacotes sem versão definida ("Desconhecida").
+    Cross-references local dependency versions with PyPI data.
+    Ignores packages with undefined versions ("Unknown" or "Desconhecida").
     """
     outdated_packages = []
 
     for package_name, current_version in local_dependencies.items():
-        if current_version == "Desconhecida":
-            continue  # Pula esse pacote porque não temos como comparar
+        if current_version in ["Unknown", "Desconhecida"]:
+            continue  # Skip this package because we can't compare it
 
-        latest_version, upload_date = get_pypi_info(package_name)
+        # Rede de proteção: tenta consultar o PyPI, se falhar ou cair, avisa a tela!
+        try:
+            latest_version, upload_date = get_pypi_info(package_name)
+        except Exception as e:
+            print(f"Connection error for {package_name}: {e}")
+            outdated_packages.append({"package": package_name, "status": "erro_conexao"})
+            continue
 
         if not latest_version:
             outdated_packages.append({"package": package_name, "status": "not_found"})
@@ -40,13 +46,13 @@ def analyze_outdated(local_dependencies: dict) -> list:
 
 
 if __name__ == "__main__":
-    # Teste manual para ver se a mágica acontece
+    # Manual test to see if the magic happens
     test_deps = {"requests": "2.20.0"}
 
-    print("\n🚀 Iniciando teste do analisador de versões...")
-    resultados = analyze_outdated(test_deps)
+    print("\n🚀 Starting version analyzer test...")
+    results = analyze_outdated(test_deps)
 
-    if resultados:
-        print(f"✅ Sucesso! Encontrado: {resultados}")
+    if results:
+        print(f"✅ Success! Found: {results}")
     else:
-        print("🤔 Nenhum pacote desatualizado ou erro na conexão.")
+        print("🤔 No outdated packages or connection error.")
