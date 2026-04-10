@@ -20,16 +20,32 @@ def analyze_outdated(local_dependencies: dict) -> list:
         if current_version in ["Unknown", "Desconhecida"]:
             continue  # Skip this package because we can't compare it
 
-        # Rede de proteção: tenta consultar o PyPI, se falhar ou cair, avisa a tela!
+        # Safety net: tries to query PyPI, if it fails, standardizes the error!
         try:
             latest_version, upload_date = get_pypi_info(package_name)
         except Exception as e:
             print(f"Connection error for {package_name}: {e}")
-            outdated_packages.append({"package": package_name, "status": "erro_conexao"})
+            outdated_packages.append(
+                {
+                    "package": package_name,
+                    "current_version": current_version,
+                    "latest_version": "Error",
+                    "upload_date": "N/A",
+                    "status": "connection_error",
+                }
+            )
             continue
 
         if not latest_version:
-            outdated_packages.append({"package": package_name, "status": "not_found"})
+            outdated_packages.append(
+                {
+                    "package": package_name,
+                    "current_version": current_version,
+                    "latest_version": "Not Found",
+                    "upload_date": "N/A",
+                    "status": "not_found",
+                }
+            )
             continue
 
         if parse(current_version) < parse(latest_version):
@@ -39,20 +55,8 @@ def analyze_outdated(local_dependencies: dict) -> list:
                     "current_version": current_version,
                     "latest_version": latest_version,
                     "upload_date": upload_date,
+                    "status": "outdated",
                 }
             )
 
     return outdated_packages
-
-
-if __name__ == "__main__":
-    # Manual test to see if the magic happens
-    test_deps = {"requests": "2.20.0"}
-
-    print("\n🚀 Starting version analyzer test...")
-    results = analyze_outdated(test_deps)
-
-    if results:
-        print(f"✅ Success! Found: {results}")
-    else:
-        print("🤔 No outdated packages or connection error.")
