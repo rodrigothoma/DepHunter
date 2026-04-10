@@ -1,6 +1,6 @@
 """
-Ponto de entrada principal do DepHunter.
-Liga a Ingestão, o Parsing e a Análise em uma única esteira.
+Main entry point for DepHunter.
+Links Ingestion, Parsing, and Analysis in a single pipeline.
 """
 
 from dephunter import (
@@ -10,74 +10,64 @@ from dephunter import (
 )
 
 
-def rodar_dephunter(caminho_zip: str, custom_paths_to_ignore: list[str] = None) -> dict:
-    print("🚀 INICIANDO O DEP HUNTER 🚀\n")
+def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] = None) -> dict:
+    print("🚀 STARTING DEP HUNTER 🚀\n")
 
-    # 1. INGESTÃO
-    print("📦 Fase 1: Ingestão de arquivos...")
-    arquivos_categorizados = run_ingestion(
-        caminho_zip, custom_paths_to_ignore=custom_paths_to_ignore
+    # 1. INGESTION
+    print("📦 Phase 1: File Ingestion...")
+    categorized_files = run_ingestion(
+        zip_path, custom_paths_to_ignore=custom_paths_to_ignore
     )
 
     # 2. PARSING
-    print("\n📖 Fase 2: Leitura de códigos e dependências...")
-    dados_extraidos = run_parsing(arquivos_categorizados)
+    print("\n📖 Phase 2: Reading code and dependencies...")
+    extracted_data = run_parsing(categorized_files)
 
-    # 3. ANÁLISE
-    print("\n🔬 Fase 3: Análise cruzada de dados...")
-    relatorio = run_analysis(
-        project_name=dados_extraidos.get("project_name", "projeto_desconhecido"),
-        declared_dependencies_list=dados_extraidos["declared_deps"],
-        installed_versions_dict=dados_extraidos["installed_versions"],
-        used_dependencies_raw=dados_extraidos["raw_imports"],
-        import_map=dados_extraidos["import_map"],
+    # 3. ANALYSIS
+    print("\n🔬 Phase 3: Cross-referencing data...")
+    report = run_analysis(
+        project_name=extracted_data.get("project_name", "unknown_project"),
+        declared_dependencies_list=extracted_data["declared_deps"],
+        installed_versions_dict=extracted_data["installed_versions"],
+        used_dependencies_raw=extracted_data["raw_imports"],
+        import_map=extracted_data["import_map"],
     )
 
-    # O GRANDE RELATÓRIO FINAL
+    # FINAL REPORT
     print("\n===============================================")
-    print("📊 RELATÓRIO FINAL DE DEPENDÊNCIAS - DEPHUNTER")
+    print("📊 FINAL DEPENDENCY REPORT - DEPHUNTER")
     print("===============================================")
     print(
-        f"📁 Projeto Analisado: {dados_extraidos.get('project_name', 'Nome não encontrado')}\n"
+        f"📁 Analyzed Project: {extracted_data.get('project_name', 'Name not found')}\n"
     )
 
-    print("🧟 ZUMBIS (Declarados no config, mas NUNCA usados):")
-    if relatorio["zombies"]:
-        for zumbi in relatorio["zombies"]:
-            print(f"  -> {zumbi}")
+    print("🧟 ZOMBIES (Declared in config, but NEVER used):")
+    if report["zombies"]:
+        for zombie in report["zombies"]:
+            print(f"  -> {zombie}")
     else:
-        print("  (✅ Nenhum zumbi encontrado! O pyproject está limpo.)")
+        print("  (✅ No zombies found! The configuration is clean.)")
 
-    print("\n👻 FANTASMAS (Usados no código, mas NÃO declarados):")
-    if relatorio["ghosts"]:
-        for ghost, arquivos in relatorio["ghosts"].items():
+    print("\n👻 GHOSTS (Used in code, but NOT declared):")
+    if report["ghosts"]:
+        for ghost, files in report["ghosts"].items():
             print(f"  -> {ghost}")
-            for arq in arquivos:
-                print(f"       📍 Encontrado em: {arq}")
+            for file in files:
+                print(f"      📍 Found in: {file}")
     else:
-        print("  (✅ Nenhum fantasma encontrado! Dependências corretas.)")
+        print("  (✅ No ghosts found! Dependencies are correct.)")
 
-    print("\n⏳ DESATUALIZADOS (Baseado no PyPI):")
-    if relatorio["outdated"]:
-        for out in relatorio["outdated"]:
+    print("\n⏳ OUTDATED (Based on PyPI):")
+    if report["outdated"]:
+        for out in report["outdated"]:
             if out.get("status") == "not_found":
-                print(f"  -> {out['package']}: (❌ Não encontrado no PyPI)")
+                print(f"  -> {out['package']}: (❌ Not found on PyPI)")
             else:
                 print(
                     f"  -> {out['package']}: {out['current_version']} ➡️  {out['latest_version']} (Upload: {out['upload_date'][:10]})"
                 )
     else:
-        print("  (✅ Tudo atualizado ou versões não especificadas.)")
+        print("  (✅ Everything up-to-date or versions not specified.)")
     print("===============================================\n")
 
-    return relatorio
-
-
-if __name__ == "__main__":
-    # Coloque aqui o caminho do .zip que você quer testar
-    caminho_teste = "dephunter/ingestion/projeto_fake_2.zip"
-
-    try:
-        rodar_dephunter(caminho_teste)
-    except Exception as e:
-        print(f"❌ Ocorreu um erro na execução do DepHunter: {e}")
+    return report
