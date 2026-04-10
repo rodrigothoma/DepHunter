@@ -5,54 +5,66 @@ retorna a versão mais recente e a data de lançamento. Ele não lê arquivos, s
 """
 
 import requests
+from typing import Optional
 from dephunter.analysis.normalization import normalize_package
 
+# Isto mantém um pool de conexões aberto,
+# evitando o custo do handshake TCP/TLS a cada requisição.
+http_session = requests.Session()
 
-def get_pypi_info(package_name: str):
+def get_pypi_info(package_name: str) -> tuple[Optional[str], Optional[str]]:
+    """
+    Consulta a API oficial do PyPI para extrair a versão mais recente e a data de lançamento.
+
+    Args:
+        package_name (str): O nome original do pacote conforme declarado no projeto.
+
+    Returns:
+        tuple[Optional[str], Optional[str]]: Uma tupla contendo (latest_version, upload_date).
+                                             Retorna (None, None) se o pacote não existir ou houver falha de rede.
+    """
     normalized = normalize_package(package_name)
 
-    print(f"\n🔍 Buscando pacote: '{package_name}' (normalizado: '{normalized}')")
-
-    names_to_try = []
-
-    if normalized != package_name:
-        names_to_try.append(normalized)
-
-    names_to_try.append(package_name)
+    # Cria um fallback, que tenta primeiro o nome normalizado e,
+    # se for diferente do original, adiciona o original à fila para casos de pacotes legados no PyPI.
+    names_to_try = [normalized]
+    if package_name not in names_to_try:
+        names_to_try.append(package_name)
 
     for name in names_to_try:
         url = f"https://pypi.org/pypi/{name}/json"
 
-        print(f"   🌐 Tentando PyPI com nome: '{name}'")
-
         try:
-            response = requests.get(url, timeout=5)
+            # Timeout estrito inserido para garantir que a pipeline principal
+            # não trave infinitamente caso o servidor do PyPI fique instável.
+            response = http_session.get(url, timeout=5)
 
             if response.status_code == 200:
                 data = response.json()
-
                 latest_version = data["info"]["version"]
 
+                # Usando '.get()' é prevenido que o código quebre
+                # caso a API do PyPI retorne o "releases" vazio para pacotes recém-criados.
                 releases = data.get("releases", {}).get(latest_version, [])
-                if releases:
-                    upload_date = releases[0].get("upload_time", "N/A")
-                else:
-                    upload_date = "N/A"
-
-                print(f"   ✅ Encontrado: {name}")
-                print(f"      📦 Versão mais recente: {latest_version}")
-                print(f"      📅 Data de upload: {upload_date}")
+                upload_date = releases[0].get("upload_time", "N/A") if releases else "N/A"
 
                 return latest_version, upload_date
 
-            else:
-                print(
-                    f"   ❌ Não encontrado com '{name}' (status {response.status_code})"
-                )
-
-        except requests.RequestException as e:
-            print(f"   ⚠️ Erro ao conectar com '{name}': {e}")
+        except requests.RequestException:
+            # Em caso de queda de rede local ou do PyPI,
+            # interrompe a tentativa atual e passa para o próximo nome ou encerra a busca.
             continue
 
-    print(f"   🚫 Pacote '{package_name}' não encontrado no PyPI")
     return None, None
+
+
+# TESTE ISOLADO
+if __name__ == "__main__":
+    print("Iniciando teste de conexão com o PyPI...")
+
+    version, date = get_pypi_info("sklearn")
+
+    if version:
+        print(f"Sucesso -> Versão: {version} | Lançamento: {date}")
+    else:
+        print("Biblioteca não encontrada nos servidores.")
