@@ -59,11 +59,11 @@ def render() -> bool:
         st.markdown("---")
         st.subheader("🖥️ Controls")
 
-        demo_mode = st.button("🚀 Start Demo Analysis", use_container_width=True)
+        demo_mode = st.button("🚀 Start Demo Analysis", width="stretch")
 
         # Reset Button
         if st.session_state.analysis_results is not None:
-            if st.button("🔄 Analyze New Project", use_container_width=True):
+            if st.button("🔄 Analyze New Project", width="stretch"):
                 for key in [
                     "analysis_results",
                     "current_file",
