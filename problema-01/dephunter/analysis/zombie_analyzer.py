@@ -1,8 +1,8 @@
 """
-Módulo de Análise de Dependências Zumbis.
+Zombie Dependencies Analysis Module.
 
-Responsável por cruzar as dependências declaradas nos arquivos de configuração
-com os imports reais do código para encontrar pacotes sem uso.
+Responsible for cross-referencing dependencies declared in configuration files
+with the actual imports in the code to find unused packages.
 """
 
 from dephunter.analysis.normalization import normalize_package
@@ -12,48 +12,19 @@ def analyze_zombies(
     declared_dependencies: list[str], used_imports: list[str]
 ) -> list[str]:
     """
-    Identifica dependências 'zumbis': pacotes que foram declarados,
-    mas NUNCA foram importados no código-fonte.
+    Identifies 'zombie' dependencies: packages that were declared,
+    but NEVER imported in the source code.
     """
 
-    # Mapeia nome normalizado -> nome original
+    # Maps normalized name -> original name
     declared_map = {normalize_package(dep): dep for dep in declared_dependencies}
 
     used_set = {normalize_package(imp) for imp in used_imports}
 
-    # Comparação usando nomes normalizados
+    # Comparison using normalized names
     zombies_normalized = set(declared_map.keys()) - used_set
 
-    # Retorna nomes originais
+    # Returns original names
     zombies = [declared_map[z] for z in zombies_normalized]
 
     return sorted(zombies)
-
-
-# TESTE COM "MOCK"
-if __name__ == "__main__":
-    print(" Iniciando verificação\n")
-
-    mock_declared = [
-        "requests",
-        "pandas",
-        "flask",
-        "numpy",
-        "python-dotenv",
-        "scikit-learn",
-    ]
-
-    mock_used = [
-        "requests",
-        "pandas",
-        "sklearn",
-    ]
-
-    print(f"Declaradas no TOML: {mock_declared}")
-    print(f"Usadas no Código: {mock_used}\n")
-
-    resultado_zumbis = analyze_zombies(mock_declared, mock_used)
-
-    print(f"DEP. ZUMBIS ({len(resultado_zumbis)} encontradas):")
-    for zumbi in resultado_zumbis:
-        print(f"  - {zumbi}")

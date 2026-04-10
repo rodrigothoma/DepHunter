@@ -1,8 +1,8 @@
 """
-Módulo de Normalização de Nomes de Pacotes.
+Package Name Normalization Module.
 
-Responsável por padronizar os nomes das bibliotecas (ex: 'sklearn' para 'scikit-learn',
-ou remover letras maiúsculas) para garantir comparações exatas entre os analisadores.
+Responsible for standardizing library names (e.g., 'sklearn' to 'scikit-learn',
+or removing uppercase letters) to ensure exact comparisons between analyzers.
 """
 
 from dephunter.constants import PACKAGE_ALIASES
@@ -10,7 +10,7 @@ from dephunter.constants import PACKAGE_ALIASES
 
 def normalize_package(name: str) -> str:
     """
-    Padroniza o nome do pacote para comparações seguras.
+    Standardizes the package name for safe comparisons.
     1. 'os.path' -> 'os'
     2. 'Pandas' -> 'pandas'
     3. 'sklearn' -> 'scikit-learn'
@@ -20,5 +20,5 @@ def normalize_package(name: str) -> str:
 
     base_name = name.split(".")[0].lower().strip()
 
-    # Traduz apelido se existir na nossa constante
+    # Translates alias if it exists in our constant
     return PACKAGE_ALIASES.get(base_name, base_name)
