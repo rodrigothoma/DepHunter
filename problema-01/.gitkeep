@@ -1,0 +1,44 @@
+"""
+Integration tests for the Outdated Dependencies View.
+Uses fake project data to test the real flow, following the team's pattern.
+"""
+import unittest
+
+# Importa a função 'render' da SUA parte (arquivo outdated_view.py dentro de gui)
+from gui.outdated_view import render
+
+class TestOutdateView(unittest.TestCase):
+    
+    def test_view_with_fake_project_data(self):
+        """Tests the view using fake dependency data, without mocks."""
+        
+        # 1. Dados fakes seguindo o formato de lista de dicionários que sua função 'render' usa
+        fake_dependencies = [
+            {
+                "package": "requests", 
+                "current": "2.20.0", 
+                "latest": "2.31.0", 
+                "status": "outdated"
+            },
+            {
+                "package": "pandas", 
+                "current": "1.0.0", 
+                "latest": "2.1.0", 
+                "status": "outdated"
+            }
+        ]
+        
+        # 2. Execução do teste
+        try:
+            # Chama a sua função de visualização
+            render(fake_dependencies)
+            test_success = True
+        except Exception as e:
+            print(f"Error rendering view: {e}")
+            test_success = False
+            
+        # 3. Verificação
+        self.assertTrue(test_success, "A visualização falhou ao processar os dados mockados.")
+
+if __name__ == "__main__":
+    unittest.main()
