@@ -12,22 +12,22 @@ def render(ghosts_dict: dict[str, list[str]]):
     Args:
         ghosts_dict (dict): Dictionary in the format { "package_name": ["file1.py", "file2.py"] }
     """
-    st.subheader("👻 Dependências Fantasmas")
+    st.subheader("👻 Ghost Dependencies")
     st.markdown(
-        "Pacotes que estão sendo **importados e usados no código**, "
-        "mas **NÃO foram declarados** nos arquivos de configuração (ex: `pyproject.toml` ou `requirements.txt`)."
+        "Packages that are being **imported and used in the code**, "
+        "but **WERE NOT declared** in the configuration files (e.g., `pyproject.toml` or `requirements.txt`)."
     )
     st.divider() 
 
     if not ghosts_dict:
-        st.success("✅ Excelente! Nenhuma dependência fantasma foi encontrada no seu projeto. Todos os imports estão corretamente declarados.")
+        st.success("✅ Excellent! No ghost dependencies were found in your project. All imports are correctly declared.")
         return 
 
-    st.error(f"🚨 Atenção: Foram encontrados **{len(ghosts_dict)}** pacotes fantasmas que podem quebrar o projeto em outras máquinas!")
+    st.error(f"🚨 Attention: **{len(ghosts_dict)}** ghost packages were found that may break the project on other machines!")
 
     for ghost_package, files_list in ghosts_dict.items():
         with st.expander(f"📦 {ghost_package}"):
-            st.markdown("**Arquivos onde este pacote foi importado:**")
+            st.markdown("**Files where this package was imported:**")
             
             for file_path in files_list:
                 st.code(file_path, language="text")
