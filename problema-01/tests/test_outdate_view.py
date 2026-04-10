@@ -1,33 +1,45 @@
 """
-Integration tests for the Outdated Dependencies View.
-Uses fake project data to test the real flow, following the team's pattern.
+Integration tests for the Outdated Dependencies View component.
 """
 import unittest
-
-from dephunter.views.outdate_view import show_outdate_view
+from gui.outdated_view import render
 
 class TestOutdateView(unittest.TestCase):
-    
-    def test_view_with_fake_project_data(self):
-        """Tests the view using fake dependency data, without mocks."""
+    """
+    Test suite for the outdated packages visualization.
+    """
+
+    def test_render_with_mocked_dependencies(self):
+        """
+        Verifies if the render function processes a standard list 
+        of outdated dependencies without raising exceptions.
+        """
+        mock_data = [
+            {
+                "package": "requests", 
+                "current": "2.20.0", 
+                "latest": "2.31.0", 
+                "status": "outdated"
+            },
+            {
+                "package": "pandas", 
+                "current": "1.0.0", 
+                "latest": "2.1.0", 
+                "status": "outdated"
+            }
+        ]
         
-        # 1. Fake project data
-        # Simulating the output from import_parser
-        fake_dependencies = {
-            "requests": "2.20.0",
-            "pandas": "Unknown" # Including 'Unknown' to ensure resilience
-        }
-        
-        # 2. Rendering the view
+        execution_error = False
         try:
-            show_outdate_view(fake_dependencies)
-            test_success = True
-        except Exception as e:
-            print(f"Error rendering view: {e}")
-            test_success = False
+            render(mock_data)
+        except Exception as error:
+            print(f"Render Execution Error: {error}")
+            execution_error = True
             
-        # 3. Verify if the view runs without crashing
-        self.assertTrue(test_success, "The view failed to process the fake project data.")
+        self.assertFalse(
+            execution_error, 
+            "The view component failed to render the provided dependency list."
+        )
 
 if __name__ == "__main__":
     unittest.main()
