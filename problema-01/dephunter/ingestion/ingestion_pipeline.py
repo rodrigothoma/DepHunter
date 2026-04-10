@@ -44,32 +44,3 @@ def run_ingestion(
 
     print("✅ Ingestão finalizada com sucesso!\n")
     return final_files
-
-
-# TESTE DO PIPELINE COMPLETO
-if __name__ == "__main__":
-    test_path = "problema-01/dephunter/ingestion/projeto_fake.zip"
-    try:
-        print("=== TESTE 1: Comportamento Padrão ===")
-        default_result = run_ingestion(test_path)
-
-        for category, file_list in default_result.items():
-            print(f"\n--- {category.upper()} ---")
-            if not file_list:
-                print("  (Vazio)")
-            for file in file_list:
-                print(f"  -> {file}")
-
-        print("\n\n=== TESTE 2: Usuário alterando a regra na GUI ===")
-        user_list = ["tests", "docs", ".venv", "__pycache__", "src", "docks"]
-        custom_result = run_ingestion(test_path, custom_paths_to_ignore=user_list)
-
-        for category, file_list in custom_result.items():
-            print(f"\n--- {category.upper()} ---")
-            if not file_list:
-                print("  (Vazio)")
-            for file in file_list:
-                print(f"  -> {file}")
-
-    except Exception as e:
-        print(f"Deu erro na fábrica: {e}")

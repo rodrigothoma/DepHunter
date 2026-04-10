@@ -1,9 +1,9 @@
 """
-Módulo de Orquestração do Parsing (Leitura de Dados).
+Parsing Orchestration Module.
 
-Responsável por receber os arquivos categorizados na fase de ingestão,
-extrair os imports diretos do código-fonte e mapear as dependências declaradas
-e suas versões a partir dos arquivos de configuração do projeto.
+Responsible for receiving categorized files from the ingestion phase,
+extracting direct imports from the source code, and mapping declared
+dependencies and their versions from project configuration files.
 """
 
 import sys
@@ -15,59 +15,64 @@ from dephunter.parsing.dep_parser import (
     read_requirements,
     read_pyproject,
     read_uv_lock,
+    read_poetry_lock,
     get_project_name,
 )
 
 
 def run_parsing(important_files: dict[str, list[str]]) -> dict:
     """
-    Extrai todos os dados brutos do projeto.
-    Lógica de filtragem e comparação delegada para o Analysis Pipeline.
+    Extracts all raw data from the project.
+    Filtering and comparison logic is delegated to the Analysis Pipeline.
     """
     import_map = {}
     declared_deps = set()
     installed_versions = {}
 
-    print("📖 1. Extraindo imports dos arquivos de código...")
+    print("📖 1. Extracting imports from source code files...")
 
-    # Processa scripts .py
+    # Process .py scripts
     for path in important_files.get("source_code", []):
         result = extract_python_imports(path)
         if result and "imports" in result:
             for imp in result["imports"]:
                 if imp not in import_map:
                     import_map[imp] = set()
-                import_map[imp].add(result["arquivo"])
+                import_map[imp].add(result["file"])
 
-    # Processa notebooks .ipynb
+    # Process .ipynb notebooks
     for path in important_files.get("notebooks", []):
         result = extract_notebook_imports(path)
         if result and "imports" in result:
             for imp in result["imports"]:
                 if imp not in import_map:
                     import_map[imp] = set()
-                import_map[imp].add(result["arquivo"])
+                import_map[imp].add(result["file"])
 
-    print("📋 2. Extraindo dependências declaradas e versões...")
+    print("📋 2. Extracting declared dependencies and versions...")
 
     project_name = ""
-    # Busca o nome do projeto e deps no TOML
+    # Fetch project name and deps from TOML
     for path in important_files.get("pyproject", []):
         project_name = get_project_name(path)
         declared_deps.update(read_pyproject(path))
 
-    # Busca deps e versões no requirements.txt
+    # Fetch deps and versions from requirements.txt
     for path in important_files.get("requirements", []):
         deps, versions = read_requirements(path)
         declared_deps.update(deps)
         installed_versions.update(versions)
 
-    # Busca versões exatas no lockfile (prioridade sobre o requirements)
+    # Fetch exact versions from lockfile (priority over requirements)
     for path in important_files.get("lockfile", []):
-        lock_versions = read_uv_lock(path)
-        installed_versions.update(lock_versions)
+        if path.endswith("uv.lock"):
+            lock_versions = read_uv_lock(path)
+            installed_versions.update(lock_versions)
+        elif path.endswith("poetry.lock"):
+            lock_versions = read_poetry_lock(path)
+            installed_versions.update(lock_versions)
 
-    print("✅ Parsing bruto finalizado!\n")
+    print("✅ Raw parsing finished!\n")
 
     return {
         "project_name": project_name,
