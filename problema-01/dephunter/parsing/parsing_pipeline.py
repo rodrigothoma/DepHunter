@@ -38,7 +38,7 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
             for imp in result["imports"]:
                 if imp not in import_map:
                     import_map[imp] = set()
-                import_map[imp].add(result["arquivo"])
+                import_map[imp].add(result["file"])
 
     # Process .ipynb notebooks
     for path in important_files.get("notebooks", []):
@@ -47,7 +47,7 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
             for imp in result["imports"]:
                 if imp not in import_map:
                     import_map[imp] = set()
-                import_map[imp].add(result["arquivo"])
+                import_map[imp].add(result["file"])
 
     print("📋 2. Extracting declared dependencies and versions...")
 
