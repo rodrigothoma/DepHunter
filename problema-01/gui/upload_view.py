@@ -12,6 +12,18 @@ from os.path import exists
 
 
 def render() -> str | None:
+    """
+    Renders the project upload interface and manages the uploaded zip file lifecycle.
+
+    If a project has already been analyzed, displays a success banner with the
+    project name instead of the upload widget. Otherwise, renders the file uploader.
+    Saves the uploaded file to a temporary path on disk and stores it in session
+    state to avoid redundant uploads across reruns.
+
+    Returns:
+        str | None: absolute path to the temporary .zip file on disk,
+                    or None if no file has been uploaded yet.
+    """
     if st.session_state.get("analysis_results") is not None:
         name = st.session_state.get("last_uploaded_name", "Project")
         st.markdown(

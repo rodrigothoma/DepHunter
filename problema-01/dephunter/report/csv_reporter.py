@@ -18,21 +18,40 @@ def build_csv_report(analysis_results: dict) -> str:
         str: string CSV formatada.
     """
     output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["Category", "Package", "Details"])
+    writer = csv.writer(output, delimiter=";")
+    writer.writerow(
+        [
+            "Category",
+            "Package",
+            "Current_Version",
+            "Latest_Version",
+            "Upload_Date",
+            "Details",
+        ]
+    )
 
     for pkg in analysis_results["zombies"]:
-        writer.writerow(["Zombie", pkg, "Not used in code"])
+        writer.writerow(["Zombie", pkg, "", "", "", "Not used in code"])
 
     for pkg, files in analysis_results["ghosts"].items():
-        writer.writerow(["Ghost", pkg, f"Found in: {'|'.join(files)}"])
+        writer.writerow(["Ghost", pkg, "", "", "", f"Found in: {'|'.join(files)}"])
 
     for item in analysis_results["outdated"]:
         if item.get("status") == "not_found":
-            writer.writerow(["Outdated", item["package"], "Not found on PyPI"])
+            writer.writerow(
+                ["Outdated", item["package"], "", "", "", "Not found on PyPI"]
+            )
         else:
-            msg = f"{item['current_version']} -> {item['latest_version']}"
-            writer.writerow(["Outdated", item["package"], msg])
+            writer.writerow(
+                [
+                    "Outdated",
+                    item["package"],
+                    item.get("current_version", ""),
+                    item.get("latest_version", ""),
+                    item.get("upload_date", ""),
+                    "",
+                ]
+            )
 
     return output.getvalue()
 

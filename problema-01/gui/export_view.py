@@ -8,6 +8,11 @@ from dephunter.report.csv_reporter import build_csv_report
 
 
 def render(results: dict) -> None:
+    """Render the export options for the analysis results.
+    
+    Args:
+        results: dict containing the analysis results to be exported.
+    """
     json_str = build_json_report(results)
     csv_str = build_csv_report(results)
 

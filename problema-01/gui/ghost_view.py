@@ -6,6 +6,16 @@ import streamlit as st
 
 
 def render(ghosts_dict: dict[str, list[str]]) -> None:
+    """
+    Renders the Ghost Dependencies tab with found packages and their file locations.
+
+    Displays a counter of ghost packages found, an explanation card, and for each
+    ghost package an expandable list of files where it was imported.
+
+    Args:
+        ghosts_dict: dictionary where keys are package names and values are
+                     lists of file paths where the package was imported.
+    """
     total = len(ghosts_dict)
 
     col1, col2 = st.columns([1, 3])

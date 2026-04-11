@@ -6,13 +6,26 @@ import streamlit as st
 
 
 def render(outdated_list: list) -> None:
+    """
+    Renders the Outdated Dependencies tab with version comparison and status details.
+
+    Separates packages into three categories: outdated (newer version available),
+    not found on PyPI, and connection errors. Displays a counter, an explanation
+    card, a version comparison table, and expandable sections for warnings and errors.
+
+    Args:
+        outdated_list: list of dictionaries containing package version information,
+                       where each dict has keys 'package', 'current_version',
+                       'latest_version', 'upload_date' and 'status'
+                       ('outdated', 'not_found' or 'connection_error').
+    """
     outdated_items = [r for r in outdated_list if r.get("status") == "outdated"]
     not_found_items = [r for r in outdated_list if r.get("status") == "not_found"]
     error_items = [r for r in outdated_list if r.get("status") == "connection_error"]
 
     col1, col2 = st.columns([1, 3])
     with col1:
-            st.markdown(
+        st.markdown(
             f"""
         <div class="info-card" style="text-align:center">
             <div class="info-card-label">

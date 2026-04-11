@@ -8,6 +8,19 @@ from dephunter.constants import DEFAULT_PATHS_TO_IGNORE
 
 
 def render() -> bool:
+    """
+    Renders the sidebar with settings, controls, and project information.
+
+    Displays:
+        - Logo and project branding
+        - Analysis settings with folder ignore options
+        - About DepHunter information
+        - Demo mode and new project controls
+
+    Returns:
+        bool: True if the user clicked 'Start Demo Analysis', False otherwise.
+    """
+
     with st.sidebar:
         st.markdown(
             """
@@ -25,7 +38,7 @@ def render() -> bool:
             f"""
         <div class="sidebar-section" style="display:flex;align-items:center;gap:0.5rem">
                 <i class="fa-solid fa-gear"></i> 
-                Settings
+                Main Menu
         </div>
         """,
             unsafe_allow_html=True,
