@@ -57,10 +57,11 @@ def render() -> bool:
         with st.expander("About DepHunter", expanded=False):
             st.markdown(
                 """
-            **DepHunter** analisa estaticamente projetos Python para detectar dependências problemáticas.
-            - **Zombies** — pacotes instalados mas não usados
-            - **Ghosts** — imports sem instalação
-            - **Outdated** — pacotes desatualizados no PyPI
+            **DepHunter** is a static analysis tool focused on maintaining the health of Python projects.
+            **Features:**
+            - **Zombie** — is a package declared but never imported? DepHunter finds these zombies!
+            - **Ghosts** — is a package imported in code but missing from config files? DepHunter hunts these ghosts!
+            - **Outdated** — are there newer versions of your dependencies? DepHunter checks for outdated packages from PyPI!
             """
             )
 
