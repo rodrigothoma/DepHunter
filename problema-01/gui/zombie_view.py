@@ -24,34 +24,51 @@ from dephunter.analysis.zombie_analyzer import analyze_zombies
 from dephunter.ingestion.ingestion_pipeline import run_ingestion
 from dephunter.parsing.parsing_pipeline import run_parsing
 
+
 # 1. VIEW
 def page_setup() -> None:
     """Configura metadados da aba do navegador e o layout estrutural da página."""
     st.set_page_config(
-        page_title="DepHunter | Zombies",
-        page_icon="🧟",
-        layout="centered"
+        page_title="DepHunter | Zombies", page_icon="🧟", layout="centered"
     )
 
-def render_zombies(zombies_list: list[str]) -> None:
-    """
-    Renderiza os componentes visuais de alerta e as métricas na interface.
 
-    Args:
-        zombies_list (list[str]): Lista de pacotes identificados como não utilizados.
-    """
-    st.subheader("Zombie Packages")
-    st.write("Dependencies declared in configuration files, but not used in the source code.")
+def render(zombies_list: list[str]) -> None:
+    total = len(zombies_list)
 
-    total_zombies = len(zombies_list)
-    st.metric(label="Total Found", value=total_zombies)
+    col1, col2 = st.columns([1, 3])
+    with col1:
+        st.metric(label="🧟 Zombies Found", value=total)
+    with col2:
+        st.markdown(
+            """
+        <div class="info-card">
+            <div class="info-card-label">What are Zombies?</div>
+            <div class="info-card-text">Declared in config files but <strong class="red">never imported</strong> in source code.</div>
+        </div>
+        """,
+            unsafe_allow_html=True,
+        )
 
-    if total_zombies == 0:
-        st.success("No zombie packages found in this project.")
-    else:
-        st.warning("The following packages are consuming unnecessary space and can be removed:")
-        for zombie in zombies_list:
-            st.markdown(f"- `{zombie}`")
+    st.divider()
+
+    if total == 0:
+        st.success("✅ No zombie packages found!")
+        return
+
+    st.warning(f"⚠️ {total} package(s) can be safely removed:")
+    cols = st.columns(3)
+    for i, zombie in enumerate(zombies_list):
+        with cols[i % 3]:
+            st.markdown(
+                f"""
+            <div class="zombie-tag">
+                <span>🧟</span>
+                <code>{zombie}</code>
+            </div>
+            """,
+                unsafe_allow_html=True,
+            )
 
 
 # 2. CONTROLLER
@@ -118,7 +135,8 @@ def main() -> None:
         # conseguiu concluir o processamento sem retornar None.
         if results is not None:
             st.divider()
-            render_zombies(results)
+            render(results)
+
 
 if __name__ == "__main__":
     main()

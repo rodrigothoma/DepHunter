@@ -19,3 +19,7 @@ CATEGORY_MAP = {
     ".py": "source_code",
     ".ipynb": "notebooks",
 }
+
+DEMO_ZIP_PATH = "projeto_demo/projeto_fake_2.zip"
+
+DEFAULT_PATHS_TO_IGNORE = ["tests", "docs", ".venv", "__pycache__"]

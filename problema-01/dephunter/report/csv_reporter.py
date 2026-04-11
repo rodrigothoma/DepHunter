@@ -1,10 +1,10 @@
-"""
+"""csv_reporter.py
 Módulo de Geração de Relatórios CSV.
 """
 
 import csv
 import io
-import os
+from dephunter.report.file_utils import save_to_file
 
 
 def build_csv_report(analysis_results: dict) -> str:
@@ -25,8 +25,7 @@ def build_csv_report(analysis_results: dict) -> str:
         writer.writerow(["Zombie", pkg, "Not used in code"])
 
     for pkg, files in analysis_results["ghosts"].items():
-        files_str = "|".join(files)
-        writer.writerow(["Ghost", pkg, f"Found in: {files_str}"])
+        writer.writerow(["Ghost", pkg, f"Found in: {'|'.join(files)}"])
 
     for item in analysis_results["outdated"]:
         if item.get("status") == "not_found":
@@ -40,13 +39,11 @@ def build_csv_report(analysis_results: dict) -> str:
 
 def generate_csv_report(analysis_results: dict, output_path: str) -> None:
     """
-    Gera um CSV onde cada linha é uma ocorrência encontrada pelos analisadores.
+    Salva o relatório CSV em um arquivo.
+
+    Args:
+        analysis_results: dicionário com os resultados da análise.
+        output_path: caminho onde o arquivo será salvo.
     """
-    csv_str = build_csv_report(analysis_results)
-
-    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-
-    with open(output_path, mode="w", newline="", encoding="utf-8") as f:
-        f.write(csv_str)
-
+    save_to_file(build_csv_report(analysis_results), output_path)
     print(f"✅ Relatório CSV gerado em: {output_path}")

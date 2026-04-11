@@ -1,10 +1,11 @@
-"""
+"""json_reporter.py
 Módulo de Geração de Relatórios JSON.
 """
 
 import json
 import os
 from datetime import datetime
+from dephunter.report.file_utils import save_to_file
 
 
 def build_json_report(analysis_results: dict) -> str:
@@ -31,13 +32,11 @@ def build_json_report(analysis_results: dict) -> str:
 
 def generate_json_report(analysis_results: dict, output_path: str) -> None:
     """
-    Transforma o dicionário de análise em um arquivo JSON estruturado.
+    Salva o relatório JSON em um arquivo.
+
+    Args:
+        analysis_results: dicionário com os resultados da análise.
+        output_path: caminho onde o arquivo será salvo.
     """
-    json_str = build_json_report(analysis_results)
-
-    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(json_str)
-
+    save_to_file(build_json_report(analysis_results), output_path)
     print(f"✅ Relatório JSON gerado em: {output_path}")
