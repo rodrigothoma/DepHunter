@@ -7,17 +7,8 @@ useful files into their respective categories for Parsing.
 """
 
 from pathlib import Path
-from dephunter.constants import ALLOWED_EXTENSIONS
 
-# Dispatch Table: Maps file names or suffixes directly to their target categories
-CATEGORY_MAP = {
-    "requirements.txt": "requirements",
-    "pyproject.toml": "pyproject",
-    "uv.lock": "lockfile",
-    ".py": "source_code",
-    ".ipynb": "notebooks",
-    "poetry.lock": "lockfile",
-}
+from dephunter.constants import ALLOWED_EXTENSIONS, CATEGORY_MAP
 
 
 def file_filter(
