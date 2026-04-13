@@ -51,7 +51,7 @@ def test_render_with_ghosts() -> None:
 
     assert not at.exception
     assert len(at.error) == 1
-    assert "Warning: Found" in at.error[0].value
+    assert "Attention: " in at.error[0].value
     
     assert len(at.expander) == 2
     assert at.expander[0].label == "📦 requests"
