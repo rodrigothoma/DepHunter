@@ -33,7 +33,7 @@ def page_setup() -> None:
         layout="centered"
     )
 
-def render_zombies(zombies_list: list[str]) -> None:
+def render(zombies_list: list[str]) -> None:
     """
     Renderiza os componentes visuais de alerta e as métricas na interface.
 
