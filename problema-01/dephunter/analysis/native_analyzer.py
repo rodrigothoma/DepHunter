@@ -1,17 +1,11 @@
-"""
-Native and Project Imports Filtering Module.
-
-Responsible for cleaning the raw imports list, removing what belongs
-to the Python standard library and what is the analyzed project's own name.
-"""
-
 import sys
 from dephunter.analysis.normalization import normalize_package
+from dephunter.constants import COMMON_LOCAL_MODULES
 
 
 def analyze_native(raw_imports: list[str], project_name: str) -> list[str]:
     """
-    Removes native libraries and the project itself from the imports list.
+    Removes native libraries, the project itself, and common local files from the imports list.
     """
     native_libs = sys.stdlib_module_names
     clean_imports = []
@@ -20,9 +14,12 @@ def analyze_native(raw_imports: list[str], project_name: str) -> list[str]:
     for imp in raw_imports:
         norm_imp = normalize_package(imp)
 
-        if norm_imp in native_libs:
-            continue
-        if norm_imp == normalized_project:
+        # Ignora se for nativo, o próprio projeto, ou um arquivo local comum (heurística MVP)
+        if (
+            norm_imp in native_libs
+            or norm_imp == normalized_project
+            or norm_imp in COMMON_LOCAL_MODULES
+        ):
             continue
 
         clean_imports.append(imp)
@@ -33,7 +30,7 @@ def analyze_native(raw_imports: list[str], project_name: str) -> list[str]:
 def filter_import_map(import_map: dict, project_name: str) -> dict:
     """
     Cleans the mapped imports dictionary, removing keys that
-    belong to native libraries or the project itself.
+    belong to native libraries, the project itself, or common local files.
     """
     native_libs = sys.stdlib_module_names
     normalized_project = normalize_package(project_name)
@@ -42,8 +39,12 @@ def filter_import_map(import_map: dict, project_name: str) -> dict:
     for imp, files in import_map.items():
         norm_imp = normalize_package(imp)
 
-        # Ignores if native or the project itself
-        if norm_imp in native_libs or norm_imp == normalized_project:
+        # Mesma regra de exclusão aqui
+        if (
+            norm_imp in native_libs
+            or norm_imp == normalized_project
+            or norm_imp in COMMON_LOCAL_MODULES
+        ):
             continue
 
         clean_map[imp] = files

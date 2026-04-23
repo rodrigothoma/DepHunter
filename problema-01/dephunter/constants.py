@@ -19,3 +19,20 @@ CATEGORY_MAP = {
     ".py": "source_code",
     ".ipynb": "notebooks",
 }
+
+COMMON_LOCAL_MODULES = {
+    "helpers",
+    "utils",
+    "config",
+    "models",
+    "views",
+    "controllers",
+    "app",
+    "main",
+    "core",
+    "tasks",
+    "tests",
+    "db",
+    "database",
+    "routes",
+}
