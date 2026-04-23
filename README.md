@@ -6,7 +6,7 @@ Welcome to **Group 02's** central repository. Here you will find the solutions a
 
 | Project | Description | Status |
 | :--- | :--- | :---: |
-| [**Problem 01 - Dependency Hunter**](./problema-01) | Static Dependency Analysis Tool | 🚧 In Progress |
+| [**Problem 01 - Dependency Hunter**](./problema-01) | Static Dependency Analysis Tool | ✅ Concluded |
 
 ## 👥 Team
 * **Artur Wahlbrink Kraemer**
