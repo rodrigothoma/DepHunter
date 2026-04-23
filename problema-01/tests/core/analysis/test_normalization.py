@@ -18,15 +18,11 @@ def test_normalize_package_submodules():
 
 
 def test_normalize_package_aliases():
-<<<<<<< HEAD:problema-01/tests/core/test_normalization.py
     """Ensures aliases are translated correctly."""
     # Assuming the PACKAGE_ALIASES constant contains {"sklearn": "scikit-learn", "yaml": "PyYAML"}
-=======
-    """Garante que os apelidos (aliases) são traduzidos corretamente."""
-    # Assumindo que a constante PACKAGE_ALIASES tem {"sklearn": "scikit-learn", "yaml": "PyYAML"}
->>>>>>> 91f64bc7b67d9f54c1f34c1dba17fcbde44b5c7b:problema-01/tests/core/analysis/test_normalization.py
     assert normalize_package("sklearn") == "scikit_learn"
     assert normalize_package("yaml") == "pyyaml"
+
 
 def test_normalize_package_dashes_to_underscores():
     assert normalize_package("Flask-RESTful") == "flask_restful"

@@ -44,7 +44,6 @@ def test_filter_import_map_cleans_dictionary():
     assert "django" in clean_map
     assert len(clean_map["django"]) == 2
 
-<<<<<<< HEAD:problema-01/tests/core/test_native_analyzer.py
 
 def test_analyze_native_ignores_common_local_modules():
     """Ensures the MVP heuristic ignores common local file names."""
@@ -58,12 +57,3 @@ def test_analyze_native_ignores_common_local_modules():
 
     assert "requests" in clean
     assert "pandas" in clean
-=======
-def test_analyze_native_with_mixed_casing():
-
-    raw_imports = ["OS", "Sys", "Requests"]
-    clean = analyze_native(raw_imports, "dephunter")
-    assert "os" not in [c.lower() for c in clean]
-    assert "sys" not in [c.lower() for c in clean]
-    assert "requests" in [c.lower() for c in clean]
->>>>>>> 91f64bc7b67d9f54c1f34c1dba17fcbde44b5c7b:problema-01/tests/core/analysis/test_native_analyzer.py
