@@ -9,6 +9,7 @@ import streamlit as st
 from tempfile import NamedTemporaryFile
 from os import remove
 from os.path import exists
+from gui.functions import render_metrics
 
 
 def render() -> str | None:
@@ -25,6 +26,7 @@ def render() -> str | None:
                     or None if no file has been uploaded yet.
     """
     if st.session_state.get("analysis_results") is not None:
+        render_metrics(st.session_state.analysis_results)
         name = st.session_state.get("last_uploaded_name", "Project")
         st.markdown(
             f"""

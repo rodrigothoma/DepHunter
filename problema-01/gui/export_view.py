@@ -9,20 +9,12 @@ from dephunter.report.csv_reporter import build_csv_report
 
 def render(results: dict) -> None:
     """Render the export options for the analysis results.
-    
     Args:
         results: dict containing the analysis results to be exported.
     """
 
     json_str = build_json_report(results)
     csv_str = build_csv_report(results)
-    col_info1, col_info2, col_info3 = st.columns(3)
-    with col_info1:
-            st.metric("🧟 Zombies", len(results["zombies"]))
-    with col_info2:
-        st.metric("👻 Ghosts", len(results["ghosts"]))
-    with col_info3:
-        st.metric("⏳ Outdated", len(results["outdated"]))
 
     col1, col2 = st.columns(2)
 
