@@ -20,19 +20,6 @@ CATEGORY_MAP = {
     ".ipynb": "notebooks",
 }
 
-COMMON_LOCAL_MODULES = {
-    "helpers",
-    "utils",
-    "config",
-    "models",
-    "views",
-    "controllers",
-    "app",
-    "main",
-    "core",
-    "tasks",
-    "tests",
-    "db",
-    "database",
-    "routes",
-}
+DEMO_ZIP_PATH = "projeto_demo/projeto_fake_2.zip"
+
+DEFAULT_PATHS_TO_IGNORE = ["tests", "docs", ".venv", "__pycache__"]
