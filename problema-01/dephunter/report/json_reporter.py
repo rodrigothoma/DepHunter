@@ -1,21 +1,29 @@
 """
-Módulo de Geração de Relatórios JSON.
+JSON Report Generation Module.
+
+Responsible for structuring the analysis results into a JSON format,
+calculating summary statistics (counts for each category), and safely
+writing the final structured data to the filesystem.
 """
 
 import json
 import os
+import logging
 from datetime import datetime
+from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 def build_json_report(analysis_results: dict) -> str:
     """
-    Monta e retorna o relatório JSON como string.
+    Builds and returns the JSON report as a string.
 
     Args:
-        analysis_results: dicionário com os resultados da análise.
+        analysis_results (dict[str, Any]): Dictionary containing the analysis results.
 
     Returns:
-        str: string JSON formatada.
+        str: Formatted JSON string.
     """
     report = {
         "timestamp": datetime.now().isoformat(),
@@ -31,7 +39,14 @@ def build_json_report(analysis_results: dict) -> str:
 
 def generate_json_report(analysis_results: dict, output_path: str) -> None:
     """
-    Transforma o dicionário de análise em um arquivo JSON estruturado.
+    Transforms the analysis dictionary into a structured JSON file and saves it to disk.
+
+    Args:
+        analysis_results (dict[str, Any]): Dictionary containing the analysis results.
+        output_path (str): The absolute or relative path where the JSON file will be saved.
+
+    Returns:
+        None
     """
     json_str = build_json_report(analysis_results)
 
@@ -40,4 +55,4 @@ def generate_json_report(analysis_results: dict, output_path: str) -> None:
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(json_str)
 
-    print(f"✅ Relatório JSON gerado em: {output_path}")
+    logger.info(f"JSON report generated at: {output_path}")
