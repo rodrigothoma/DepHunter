@@ -20,5 +20,5 @@ def normalize_package(name: str) -> str:
 
     base_name = name.split(".")[0].lower().strip()
 
-    # Translates alias if it exists in our constant
-    return PACKAGE_ALIASES.get(base_name, base_name)
+    # Translates alias if it exists and ensures the output is ALWAYS lowercase
+    return PACKAGE_ALIASES.get(base_name, base_name).lower()
