@@ -24,14 +24,14 @@ from dephunter.analysis.zombie_analyzer import analyze_zombies
 from dephunter.ingestion.ingestion_pipeline import run_ingestion
 from dephunter.parsing.parsing_pipeline import run_parsing
 
+
 # 1. VIEW
 def page_setup() -> None:
     """Configura metadados da aba do navegador e o layout estrutural da página."""
     st.set_page_config(
-        page_title="DepHunter | Zombies",
-        page_icon="🧟",
-        layout="centered"
+        page_title="DepHunter | Zombies", page_icon="🧟", layout="centered"
     )
+
 
 def render(zombies_list: list[str]) -> None:
     """
@@ -41,7 +41,9 @@ def render(zombies_list: list[str]) -> None:
         zombies_list (list[str]): Lista de pacotes identificados como não utilizados.
     """
     st.subheader("Zombie Packages")
-    st.write("Dependencies declared in configuration files, but not used in the source code.")
+    st.write(
+        "Dependencies declared in configuration files, but not used in the source code."
+    )
 
     total_zombies = len(zombies_list)
     st.metric(label="Total Found", value=total_zombies)
@@ -49,7 +51,9 @@ def render(zombies_list: list[str]) -> None:
     if total_zombies == 0:
         st.success("No zombie packages found in this project.")
     else:
-        st.warning("The following packages are consuming unnecessary space and can be removed:")
+        st.warning(
+            "The following packages are consuming unnecessary space and can be removed:"
+        )
         for zombie in zombies_list:
             st.markdown(f"- `{zombie}`")
 
@@ -118,7 +122,8 @@ def main() -> None:
         # conseguiu concluir o processamento sem retornar None.
         if results is not None:
             st.divider()
-            render_zombies(results)
+            render(results)
+
 
 if __name__ == "__main__":
     main()
