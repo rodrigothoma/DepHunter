@@ -44,9 +44,9 @@ def main():
     uploaded_zip_path = None
 
     if demo_mode:
-        caminho_fake = "projeto_demo/projeto_fake_2.zip"
-        if os.path.exists(caminho_fake):
-            uploaded_zip_path = caminho_fake
+        fake_path = "projeto_demo/projeto_fake_2.zip"
+        if os.path.exists(fake_path):
+            uploaded_zip_path = fake_path
         else:
             st.error(f"❌ Error: File {fake_path} not found in root.")
     else:
