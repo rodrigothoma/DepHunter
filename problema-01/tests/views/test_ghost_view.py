@@ -1,8 +1,8 @@
 """
 Test module for the Ghost Dependencies view using Streamlit AppTest.
 
-This module ensures that the UI components (success messages, warnings, 
-and expandable lists) are rendered correctly based on the presence or 
+This module ensures that the UI components (success messages, warnings,
+and expandable lists) are rendered correctly based on the presence or
 absence of ghost dependencies.
 """
 
@@ -16,17 +16,18 @@ def test_render_clean_project() -> None:
     It simulates a Streamlit application execution with an empty dataset
     and verifies that the success UI is displayed properly.
     """
+
     def clean_app() -> None:
-        from gui.ghost_view import render 
-        
+        from gui.ghost_view import render
+
         empty_ghosts: dict[str, list[str]] = {}
         render(empty_ghosts)
 
     at = AppTest.from_function(clean_app)
     at.run()
-    
-    assert not at.exception 
-    assert len(at.success) == 1 
+
+    assert not at.exception
+    assert len(at.success) == 1
     assert "Excellent! No ghost dependencies" in at.success[0].value
 
 
@@ -37,12 +38,13 @@ def test_render_with_ghosts() -> None:
     It simulates a Streamlit application with mock data containing undeclared
     packages and verifies if the correct error warnings and expanders are drawn.
     """
+
     def app_with_ghosts() -> None:
         from gui.ghost_view import render
-        
+
         ghosts_data: dict[str, list[str]] = {
             "requests": ["src/api.py"],
-            "pandas": ["src/data.py", "src/process.py"]
+            "pandas": ["src/data.py", "src/process.py"],
         }
         render(ghosts_data)
 
@@ -51,8 +53,8 @@ def test_render_with_ghosts() -> None:
 
     assert not at.exception
     assert len(at.error) == 1
-    assert "Warning: Found" in at.error[0].value
-    
+    assert "Attention: " in at.error[0].value
+
     assert len(at.expander) == 2
     assert at.expander[0].label == "📦 requests"
     assert at.expander[1].label == "📦 pandas"

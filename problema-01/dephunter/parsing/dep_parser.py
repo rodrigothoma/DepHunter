@@ -8,6 +8,7 @@ the list of dependencies declared by the developer, and the exact pinned version
 
 import re
 import tomllib
+from pathlib import Path
 
 
 def read_requirements(file_path: str) -> tuple[list[str], dict[str, str]]:
@@ -128,3 +129,45 @@ def get_project_name(file_path: str) -> str:
     except Exception as e:
         print(f"Error trying to read the project name in {file_path}: {e}")
         return ""
+
+
+# Dispatch Table: Maps the lockfile name to its reading function.
+# Must be defined after the functions so Python can resolve the references.
+LOCKFILE_PARSERS = {
+    "uv.lock": read_uv_lock,
+    "poetry.lock": read_poetry_lock,
+}
+
+
+def process_all_dependencies(
+    important_files: dict[str, list[str]],
+) -> tuple[set[str], dict[str, str], str]:
+    """
+    Facade to process all dependency files at once.
+    Consumes the dictionary of categorized files and resolves internal calls
+    using the Dispatch Table to avoid if/elif structures.
+    """
+    declared_deps = set()
+    installed_versions = {}
+    project_name = ""
+
+    # Fetch name and deps from pyproject.toml
+    for path in important_files.get("pyproject", []):
+        project_name = get_project_name(path)
+        declared_deps.update(read_pyproject(path))
+
+    # Fetch deps and versions from requirements.txt
+    for path in important_files.get("requirements", []):
+        deps, versions = read_requirements(path)
+        declared_deps.update(deps)
+        installed_versions.update(versions)
+
+    # Fetch exact versions from lockfiles using the dispatch table
+    for path in important_files.get("lockfile", []):
+        file_name = Path(path).name
+        parser_func = LOCKFILE_PARSERS.get(file_name)
+
+        if parser_func:
+            installed_versions.update(parser_func(path))
+
+    return declared_deps, installed_versions, project_name
