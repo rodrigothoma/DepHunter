@@ -5,14 +5,22 @@ Responsible for querying the PyPI API and checking if the local
 project dependency versions are obsolete compared to the latest releases.
 """
 
+import logging
 from packaging.version import parse
 from dephunter.parsing.pypi_client import get_pypi_info
 
+logger = logging.getLogger(__name__)
 
 def analyze_outdated(local_dependencies: dict) -> list:
     """
     Cross-references local dependency versions with PyPI data.
     Ignores packages with undefined versions ("Unknown" or "Desconhecida").
+    
+    Args:
+        local_dependencies (dict[str, str]): A dictionary mapping package names to their local versions.
+        
+    Returns:
+        list[dict[str, str]]: A list of dictionaries containing details about outdated or problematic packages.
     """
     outdated_packages = []
 
@@ -24,7 +32,7 @@ def analyze_outdated(local_dependencies: dict) -> list:
         try:
             latest_version, upload_date = get_pypi_info(package_name)
         except Exception as e:
-            print(f"Connection error for {package_name}: {e}")
+            logger.warning(f"Connection error for {package_name}: {e}")
             outdated_packages.append(
                 {
                     "package": package_name,
