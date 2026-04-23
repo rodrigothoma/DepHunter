@@ -43,3 +43,11 @@ def test_filter_import_map_cleans_dictionary():
     assert "dephunter" not in clean_map
     assert "django" in clean_map
     assert len(clean_map["django"]) == 2
+
+def test_analyze_native_with_mixed_casing():
+
+    raw_imports = ["OS", "Sys", "Requests"]
+    clean = analyze_native(raw_imports, "dephunter")
+    assert "os" not in [c.lower() for c in clean]
+    assert "sys" not in [c.lower() for c in clean]
+    assert "requests" in [c.lower() for c in clean]
