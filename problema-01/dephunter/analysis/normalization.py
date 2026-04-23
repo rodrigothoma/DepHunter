@@ -18,7 +18,7 @@ def normalize_package(name: str) -> str:
     if not name:
         return ""
 
-    base_name = name.split(".")[0].lower().strip()
+    base_name = name.split(".")[0].lower().strip().replace("-", "_")
 
     # Translates alias if it exists and ensures the output is ALWAYS lowercase
-    return PACKAGE_ALIASES.get(base_name, base_name).lower()
+    return PACKAGE_ALIASES.get(base_name, base_name).lower().replace("-", "_")
