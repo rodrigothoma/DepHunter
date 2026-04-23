@@ -14,11 +14,15 @@ def normalize_package(name: str) -> str:
     1. 'os.path' -> 'os'
     2. 'Pandas' -> 'pandas'
     3. 'sklearn' -> 'scikit-learn'
+    4. 'celery[redis]' -> 'celery'
+    5. 'python-dotenv' -> 'python_dotenv'
     """
     if not name:
         return ""
 
-    base_name = name.split(".")[0].lower().strip()
+    clean_name = name.split("[")[0]
 
-    # Translates alias if it exists and ensures the output is ALWAYS lowercase
-    return PACKAGE_ALIASES.get(base_name, base_name).lower()
+    base_name = clean_name.split(".")[0].lower().strip().replace("-", "_")
+
+    # Translates alias if it exists and ensures the output is ALWAYS lowercase and uses underscores
+    return PACKAGE_ALIASES.get(base_name, base_name).lower().replace("-", "_")

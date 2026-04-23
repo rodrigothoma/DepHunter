@@ -6,25 +6,39 @@ from dephunter.analysis.normalization import normalize_package
 
 
 def test_normalize_package_lowercase_and_strip():
-    """Garante que a função remove espaços e converte para minúsculo."""
+    """Ensures the function removes spaces and converts to lowercase."""
     assert normalize_package("  Pandas  ") == "pandas"
     assert normalize_package("REQUESTS") == "requests"
 
 
 def test_normalize_package_submodules():
-    """Garante que sub-módulos são cortados, mantendo apenas a base."""
+    """Ensures submodules are truncated, keeping only the base package."""
     assert normalize_package("os.path") == "os"
     assert normalize_package("urllib.request") == "urllib"
 
 
 def test_normalize_package_aliases():
-    """Garante que os apelidos (aliases) são traduzidos corretamente."""
-    # Assumindo que a constante PACKAGE_ALIASES tem {"sklearn": "scikit-learn", "yaml": "PyYAML"}
-    assert normalize_package("sklearn") == "scikit-learn"
+    """Ensures aliases are translated correctly."""
+    # Assuming the PACKAGE_ALIASES constant contains {"sklearn": "scikit-learn", "yaml": "PyYAML"}
+    assert normalize_package("sklearn") == "scikit_learn"
     assert normalize_package("yaml") == "pyyaml"
 
 
 def test_normalize_empty_package():
-    """Garante que strings vazias não quebram o sistema."""
+    """Ensures empty strings do not break the system."""
     assert normalize_package("") == ""
-    assert normalize_package(None) == ""  # Caso a tipagem falhe e passe um None
+    assert normalize_package(None) == ""  # In case typing fails and passes a None
+
+
+def test_normalize_package_with_extras():
+    """Ensures optional dependencies in brackets (extras) are ignored."""
+    assert normalize_package("celery[redis]") == "celery"
+    assert normalize_package("uvicorn[standard]") == "uvicorn"
+    assert normalize_package("requests[security]") == "requests"
+
+
+def test_normalize_package_hyphens_to_underscores():
+    """Ensures hyphens are converted to underscores to prevent False Zombies."""
+    assert normalize_package("python-dotenv") == "python_dotenv"
+    assert normalize_package("scikit-learn") == "scikit_learn"
+    assert normalize_package("typing-extensions") == "typing_extensions"
