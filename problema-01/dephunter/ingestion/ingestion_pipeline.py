@@ -1,46 +1,52 @@
 """
-Módulo de Orquestração (Pipeline) da Ingestão de Dados.
+Data Ingestion Orchestration Module (Pipeline).
 
-Funciona como o gerente da fábrica: ele liga as três máquinas
-(Decompressor -> Hunter -> Filter) e faz o projeto fluir do .zip
-até a lista final de arquivos úteis.
+Acts as the factory manager: it connects the three machines
+(Decompressor -> Hunter -> Filter) and makes the project flow from the .zip
+file to the final list of useful files.
 """
+
+import logging
 
 from dephunter.ingestion.decompressor import extract_project
 from dephunter.ingestion.path_hunter import hunt_paths
 from dephunter.ingestion.filter import file_filter
-
 from dephunter.constants import DEFAULT_PATHS_TO_IGNORE
+
+# Configura um "gravador" de logs para este arquivo específico
+logger = logging.getLogger(__name__)
 
 
 def run_ingestion(
-    zip_path: str, custom_paths_to_ignore: list[str] = None
+    zip_path: str, custom_paths_to_ignore: list[str] | None = None
 ) -> dict[str, list[str]]:
     """
-    Orquestra toda a etapa de ingestão de um projeto .zip.
+    Orchestrates the entire ingestion stage of a .zip project.
 
     Args:
-        zip_path (str): Caminho para o arquivo .zip a ser analisado.
-        custom_paths_to_ignore (list[str], opcional): Lista customizada do usuário vinda da GUI.
-                                                      Se não for passada, usa o padrão.
+        zip_path (str): The absolute path to the .zip file to be analyzed.
+        custom_paths_to_ignore (list[str] | None, optional): Custom list of folders 
+            to ignore from the GUI. If None, the default list is used.
 
     Returns:
-        dict[str, list[str]]: Dicionário contendo os caminhos divididos por categoria.
+        dict[str, list[str]]: A dictionary containing file paths divided by category.
     """
+        
+    paths_to_ignore = (
+        custom_paths_to_ignore 
+        if custom_paths_to_ignore is not None 
+        else DEFAULT_PATHS_TO_IGNORE
+    )
 
-    if custom_paths_to_ignore is None:
-        paths_to_ignore = DEFAULT_PATHS_TO_IGNORE
-    else:
-        paths_to_ignore = custom_paths_to_ignore
-
-    print(f"📦 1. Extraindo o projeto '{zip_path}' para pasta temporária...")
+    logger.info(f"1. Extracting project '{zip_path}' to temporary folder...")
     extracted_folder = extract_project(zip_path)
 
-    print("🔍 2. Caçando todos os arquivos do projeto...")
+    logger.info("2. Hunting all project files...")
     all_found_paths = hunt_paths(extracted_folder)
 
-    print("🧹 3. Filtrando diretórios indesejados e extensões incorretas...")
+    logger.info("3. Filtering unwanted directories and extensions...")
     final_files = file_filter(all_found_paths, paths_to_ignore)
 
-    print("✅ Ingestão finalizada com sucesso!\n")
+    logger.info("Ingestion completed successfully!")
+    
     return final_files
