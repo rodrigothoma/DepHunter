@@ -20,8 +20,12 @@ def test_normalize_package_submodules():
 def test_normalize_package_aliases():
     """Garante que os apelidos (aliases) são traduzidos corretamente."""
     # Assumindo que a constante PACKAGE_ALIASES tem {"sklearn": "scikit-learn", "yaml": "PyYAML"}
-    assert normalize_package("sklearn") == "scikit-learn"
+    assert normalize_package("sklearn") == "scikit_learn"
     assert normalize_package("yaml") == "pyyaml"
+
+def test_normalize_package_dashes_to_underscores():
+    assert normalize_package("Flask-RESTful") == "flask_restful"
+    assert normalize_package("beautiful-soup4") == "beautiful_soup4"
 
 
 def test_normalize_empty_package():
