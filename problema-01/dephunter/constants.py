@@ -1,6 +1,6 @@
 ALLOWED_EXTENSIONS = {".py", ".ipynb", ".lock", ".toml", ".txt"}
 
-DEFAULT_PATHS_TO_IGNORE = ["tests", "docs", ".venv", "__pycache__"]
+DEFAULT_PATHS_TO_IGNORE = ["tests", "docs", "examples", ".venv", "__pycache__"]
 
 # Maps import names (as they appear in source code, lowercased, dots replaced with underscores)
 # to their canonical PyPI distribution names.
