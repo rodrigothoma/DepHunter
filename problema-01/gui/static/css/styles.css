@@ -345,3 +345,167 @@ code {
     font-size: 0.9rem;
     margin-bottom: 1rem;
 }
+
+/* ─── ANALYSIS PROGRESS ──────────────────────────────── */
+.dh-progress-container {
+    background: linear-gradient(135deg, #1a1f2e 0%, #16213e 100%);
+    border: 1px solid #2d3561;
+    border-radius: 14px;
+    padding: 1.8rem 2.5rem;
+    margin-bottom: 1.2rem;
+    animation: dh-fadein 0.55s ease both;
+}
+
+.dh-progress-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 1.2rem;
+}
+
+.dh-phase:nth-child(2) { animation: dh-fadein 0.55s ease 0.08s both; }
+.dh-phase:nth-child(3) { animation: dh-fadein 0.55s ease 0.16s both; }
+.dh-phase:nth-child(4) { animation: dh-fadein 0.55s ease 0.24s both; }
+
+.dh-phase {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 10px;
+    border: 1px solid #1e293b;
+    background: #0f172a;
+    margin-bottom: 0.6rem;
+    transition: all 0.3s ease;
+}
+
+.dh-phase.active {
+    border-color: #6366f1;
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.15);
+}
+
+.dh-phase.done {
+    border-color: #16a34a;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.15);
+    background: #052e16;
+}
+
+.dh-phase-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #475569;
+    transition: all 0.3s ease;
+}
+
+.dh-phase.active .dh-phase-icon {
+    background: #1e1b4b;
+    border-color: #6366f1;
+    color: #818cf8;
+    animation: dh-pulse 1.4s ease-in-out infinite;
+}
+
+.dh-phase.done .dh-phase-icon {
+    background: #14532d;
+    border-color: #22c55e;
+    color: #4ade80;
+    animation: none;
+}
+
+@keyframes dh-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+    50%       { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+}
+
+.dh-phase-text {
+    flex: 1;
+}
+
+.dh-phase-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.dh-phase.active .dh-phase-label { color: #818cf8; }
+.dh-phase.done   .dh-phase-label { color: #4ade80; }
+
+.dh-phase-desc {
+    font-size: 0.88rem;
+    color: #64748b;
+    margin-top: 1px;
+}
+
+.dh-phase.active .dh-phase-desc { color: #94a3b8; }
+.dh-phase.done   .dh-phase-desc { color: #86efac; }
+
+.dh-phase-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: #1e293b;
+    color: #475569;
+    border: 1px solid #334155;
+}
+
+.dh-phase.active .dh-phase-badge {
+    background: #1e1b4b;
+    color: #818cf8;
+    border-color: #6366f1;
+}
+
+.dh-phase.done .dh-phase-badge {
+    background: #14532d;
+    color: #4ade80;
+    border-color: #22c55e;
+}
+
+/* ─── TRANSIÇÕES DE TELA ─────────────────────────────── */
+@keyframes dh-fadein {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Aplica fade em todos os blocos principais que o Streamlit renderiza */
+[data-testid="stVerticalBlock"] > [data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stVerticalBlock"] > div > [data-testid="stMarkdownContainer"],
+[data-testid="stVerticalBlock"] > div > [data-testid="stMetric"],
+[data-testid="stVerticalBlock"] > div > [data-testid="stFileUploader"],
+[data-testid="stVerticalBlock"] > div > [data-testid="stTabs"],
+[data-testid="stVerticalBlock"] > div > [data-testid="stExpander"],
+[data-testid="stVerticalBlock"] > div > [data-testid="stAlert"],
+[data-testid="stVerticalBlock"] > div > .element-container {
+    animation: dh-fadein 0.35s ease both;
+}
+
+/* Escalonamento suave entre elementos — cada filho aparece um pouco depois do anterior */
+[data-testid="stVerticalBlock"] > div:nth-child(1) { animation-delay: 0.00s; }
+[data-testid="stVerticalBlock"] > div:nth-child(2) { animation-delay: 0.05s; }
+[data-testid="stVerticalBlock"] > div:nth-child(3) { animation-delay: 0.10s; }
+[data-testid="stVerticalBlock"] > div:nth-child(4) { animation-delay: 0.15s; }
+[data-testid="stVerticalBlock"] > div:nth-child(5) { animation-delay: 0.20s; }
+[data-testid="stVerticalBlock"] > div:nth-child(6) { animation-delay: 0.25s; }
+
+/* Botões também entram com fade */
+.stButton > button {
+    animation: dh-fadein 0.5s ease both;
+}
+
+/* Tabs entram com fade */
+.stTabs [data-baseweb="tab-panel"] {
+    animation: dh-fadein 0.5s ease both;
+}
