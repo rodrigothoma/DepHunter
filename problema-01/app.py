@@ -124,7 +124,17 @@ def main():
         run_analysis(uploaded_zip_path)
 
     if st.session_state.analysis_results:
-        render_tabs(st.session_state.analysis_results)
+        results = st.session_state.analysis_results
+
+        shadows = results.get("shadowed_modules", [])
+        if shadows:
+            for shadow in shadows:
+                st.warning(
+                    f"**Module Shadowing Detectado:** Você tem um arquivo/pasta local chamado `{shadow}` que está a bloquear um pacote PyPI!",
+                    icon="⚠️",
+                )
+
+        render_tabs(results)
 
 
 if __name__ == "__main__":
