@@ -60,8 +60,12 @@ def run_analysis(
 
     # 3. Outdated Analysis
     print("⏳ 3. Checking for Outdated packages...")
-    # Pass the dictionary of installed versions to the PyPI client
-    outdated = analyze_outdated(installed_versions_dict)
+    try:
+        # Pass the dictionary of installed versions to the PyPI client
+        outdated = analyze_outdated(installed_versions_dict)
+    except Exception as error:
+        print(f"Warning: Connection error with PyPI ({error}")
+        outdated = []
 
     print("✅ Analysis finished successfully!\n")
 
