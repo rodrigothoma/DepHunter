@@ -21,10 +21,10 @@ def extract_python_imports(file_path: str) -> dict:
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    imports_set.add(alias.name.split(".")[0])
+                    imports_set.add(alias.name)
             elif isinstance(node, ast.ImportFrom):
                 if node.level == 0 and node.module:
-                    imports_set.add(node.module.split(".")[0])
+                    imports_set.add(node.module)
 
     except Exception as e:
         print(f"Error reading {file_path}: {e}")

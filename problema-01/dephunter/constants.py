@@ -5,6 +5,7 @@ DEFAULT_PATHS_TO_IGNORE = ["tests", "docs", ".venv", "__pycache__"]
 PACKAGE_ALIASES = {
     "sklearn": "scikit-learn",
     "cv2": "opencv-python",
+    "google.cloud.storage": "google-cloud-storage",
     "PIL": "Pillow",
     "yaml": "PyYAML",
     "bs4": "beautifulsoup4",

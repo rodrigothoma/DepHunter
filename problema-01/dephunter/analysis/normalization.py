@@ -20,9 +20,10 @@ def normalize_package(name: str) -> str:
     if not name:
         return ""
 
-    clean_name = name.split("[")[0]
+    clean_name = name.split("[")[0].lower().strip().replace("-", "_")
 
-    base_name = clean_name.split(".")[0].lower().strip().replace("-", "_")
+    if clean_name in PACKAGE_ALIASES:
+        return PACKAGE_ALIASES[clean_name].lower().replace("-", "_")
 
-    # Translates alias if it exists and ensures the output is ALWAYS lowercase and uses underscores
+    base_name = clean_name.split(".")[0]
     return PACKAGE_ALIASES.get(base_name, base_name).lower().replace("-", "_")

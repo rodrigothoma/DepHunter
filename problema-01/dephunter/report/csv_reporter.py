@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 def build_csv_report(analysis_results: dict[str, Any]) -> str:
     """
-    Builds and returns the CSV report as a string.
+    Builds and returns the CSV report as a string with expanded columns.
 
     Args:
         analysis_results (dict[str, Any]): Dictionary containing the analysis results.
@@ -30,23 +30,57 @@ def build_csv_report(analysis_results: dict[str, Any]) -> str:
     output.write("sep=;\n")
 
     writer = csv.writer(output, delimiter=";")
-    writer.writerow(["Category", "Package", "Details"])
+    
+    writer.writerow([
+        "Category", 
+        "Package", 
+        "Current Version", 
+        "Latest Version", 
+        "Release Date", 
+        "Size (Bytes)", 
+        "Notes/Files"
+    ])
 
+    # 1. Zombies
     for pkg in analysis_results.get("zombies", []):
-        writer.writerow(["Zombie", pkg, "Not used in code"])
+        writer.writerow([
+            "Zombie",
+            pkg.get("package"),
+            "N/A",
+            "N/A",
+            pkg.get("upload_date", "N/A"),
+            pkg.get("size_bytes", 0),
+            "Declared but not used in code"
+        ])
 
-    for pkg, files in analysis_results.get("ghosts", {}).items():
-        files_str = "|".join(files)
-        writer.writerow(["Ghost", pkg, f"Found in: {files_str}"])
+    # 2. Ghosts
+    for pkg in analysis_results.get("ghosts", []):
+        files_str = "|".join(pkg.get("files", []))
+        writer.writerow([
+            "Ghost",
+            pkg.get("package"),
+            "N/A",
+            "N/A",
+            pkg.get("upload_date", "N/A"),
+            pkg.get("size_bytes", 0),
+            f"Found in: {files_str}"
+        ])
 
+    # 3. Outdated
     for item in analysis_results.get("outdated", []):
-        if item.get("status") == "not_found":
-            writer.writerow(["Outdated", item["package"], "Not found on PyPI"])
-        elif item.get("status") == "connection_error":
-            writer.writerow(["Outdated", item["package"], "PyPI connection error"])
+        status = item.get("status")
+        package = item.get("package")
+        current = item.get("current_version", "N/A")
+        latest = item.get("latest_version", "N/A")
+        date = item.get("upload_date", "N/A")
+        size = item.get("size_bytes", 0)
+
+        if status == "not_found":
+            writer.writerow(["Outdated", package, current, "Not Found", "N/A", 0, "Package not found on PyPI"])
+        elif status == "connection_error":
+            writer.writerow(["Outdated", package, current, "Error", "N/A", 0, "PyPI connection error"])
         else:
-            msg = f"{item.get('current_version', '')} -> {item.get('latest_version', '')}"
-            writer.writerow(["Outdated", item["package"], msg])
+            writer.writerow(["Outdated", package, current, latest, date, size, "Newer version available"])
 
     return output.getvalue()
 
@@ -58,9 +92,6 @@ def generate_csv_report(analysis_results: dict[str, Any], output_path: str) -> N
     Args:
         analysis_results (dict[str, Any]): Dictionary containing the analysis results.
         output_path (str): The absolute or relative path where the CSV file will be saved.
-
-    Returns:
-        None
     """
     csv_str = build_csv_report(analysis_results)
 

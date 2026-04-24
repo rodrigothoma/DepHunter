@@ -6,6 +6,7 @@ to identify zombie, ghost, and outdated dependencies, filtering out native
 libraries, the project itself, and dynamic local modules.
 """
 
+from dephunter.parsing.pypi_client import get_pypi_info
 from dephunter.analysis.zombie_analyzer import analyze_zombies
 from dephunter.analysis.ghost_analyzer import analyze_ghosts
 from dephunter.analysis.outdate_analyzer import analyze_outdated
@@ -19,25 +20,9 @@ def run_analysis(
     used_dependencies_raw: list[str],
     import_map: dict[str, list[str]],
     dynamic_local_modules: set[str],
-) -> dict[str, list | dict]:
+) -> dict[str, list]:
     """
     Orchestrates the entire dependency analysis stage of the project.
-
-    Receives raw data from the Parsing module, cleans the imports
-    (removing native libraries, the project itself, and local modules),
-    and triggers the analyzers to generate the final report data.
-
-    Args:
-        project_name (str): Name of the project being analyzed.
-        declared_dependencies_list (list[str]): List of all package names declared in the config files.
-        installed_versions_dict (dict[str, str]): Dictionary with installed versions (package -> version).
-        used_dependencies_raw (list[str]): List of all imports found in the source code.
-        import_map (dict[str, list[str]]): Mapping of each import to the list of files where it was found.
-        dynamic_local_modules (set[str]): Dynamically mapped local files to avoid false ghosts.
-
-    Returns:
-        dict[str, list | dict]: Dictionary containing the analysis results structured by keys:
-                                'zombies' (list), 'ghosts' (dict), and 'outdated' (list).
     """
     # 0. Data Preparation
     print("🧹 0. Cleaning native and local imports...")
@@ -48,23 +33,37 @@ def run_analysis(
         import_map, project_name, dynamic_local_modules
     )
 
-    # 1. Zombie Analysis
+    # 1. Zombie Analysis (Identificação + Enriquecimento)
     print("🧟 1. Hunting for Zombie packages...")
-    # Pass the complete list of declared packages
-    zombies = analyze_zombies(declared_dependencies_list, clean_used_dependencies)
+    raw_zombies = analyze_zombies(declared_dependencies_list, clean_used_dependencies)
+    zombies = []
+    for z_pkg in raw_zombies:
+        _, date, size = get_pypi_info(z_pkg)
+        zombies.append({
+            "package": z_pkg,
+            "upload_date": date,
+            "size_bytes": size
+        })
 
-    # 2. Ghost Analysis
+    # 2. Ghost Analysis (Identificação + Enriquecimento)
     print("👻 2. Searching for Ghost packages...")
-    # Pass the complete list of declared packages
-    ghosts = analyze_ghosts(declared_dependencies_list, clean_import_map)
+    raw_ghosts = analyze_ghosts(declared_dependencies_list, clean_import_map)
+    ghosts = []
+    for g_pkg, files in raw_ghosts.items():
+        _, date, size = get_pypi_info(g_pkg)
+        ghosts.append({
+            "package": g_pkg,
+            "files": files,
+            "upload_date": date,
+            "size_bytes": size
+        })
 
     # 3. Outdated Analysis
     print("⏳ 3. Checking for Outdated packages...")
     try:
-        # Pass the dictionary of installed versions to the PyPI client
         outdated = analyze_outdated(installed_versions_dict)
     except Exception as error:
-        print(f"Warning: Connection error with PyPI ({error}")
+        print(f"Warning: Connection error with PyPI ({error})")
         outdated = []
 
     print("✅ Analysis finished successfully!\n")

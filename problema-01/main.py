@@ -47,7 +47,7 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] | None = None
         dynamic_local_modules=extracted_data.get("dynamic_local_modules", set()),
     )
 
-    # FINAL REPORT
+    # FINAL REPORT - CLI Output
     print("\n===============================================")
     print("📊 FINAL DEPENDENCY REPORT - DEPHUNTER")
     print("===============================================")
@@ -67,15 +67,23 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] | None = None
     print("🧟 ZOMBIES (Declared in config, but NEVER used):")
     if report["zombies"]:
         for zombie in report["zombies"]:
-            print(f"  -> {zombie}")
+            # Agora 'zombie' é um dicionário com metadados
+            size_kb = zombie.get('size_bytes', 0) / 1024
+            raw_date = zombie.get('upload_date', 'N/A')
+            date_str = raw_date[:10] if raw_date != "N/A" else "N/A"
+            print(f"  -> {zombie['package']} (Size: {size_kb:.2f} KB, Date: {date_str})")
     else:
         print("  (✅ No zombies found! The configuration is clean.)")
 
     print("\n👻 GHOSTS (Used in code, but NOT declared):")
     if report["ghosts"]:
-        for ghost, files in report["ghosts"].items():
-            print(f"  -> {ghost}")
-            for file in files:
+        for ghost in report["ghosts"]:
+            # Agora 'ghosts' é uma lista de dicionários, não mais um dict direto
+            size_kb = ghost.get('size_bytes', 0) / 1024
+            raw_date = ghost.get('upload_date', 'N/A')
+            date_str = raw_date[:10] if raw_date != "N/A" else "N/A"
+            print(f"  -> {ghost['package']} (Size: {size_kb:.2f} KB, Date: {date_str})")
+            for file in ghost.get('files', []):
                 print(f"      📍 Found in: {file}")
     else:
         print("  (✅ No ghosts found! Dependencies are correct.)")
@@ -85,9 +93,12 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] | None = None
         for out in report["outdated"]:
             if out.get("status") == "not_found":
                 print(f"  -> {out['package']}: (❌ Not found on PyPI)")
+            elif out.get("status") == "connection_error":
+                print(f"  -> {out['package']}: (⚠️ PyPI connection error)")
             else:
+                date_str = out.get('upload_date', 'N/A')[:10]
                 print(
-                    f"  -> {out['package']}: {out['current_version']} ➡️  {out['latest_version']} (Upload: {out['upload_date'][:10]})"
+                    f"  -> {out['package']}: {out['current_version']} ➡️  {out['latest_version']} (Upload: {date_str})"
                 )
     else:
         print("  (✅ Everything up-to-date or versions not specified.)")

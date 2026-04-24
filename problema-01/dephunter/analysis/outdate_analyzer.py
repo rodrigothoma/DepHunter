@@ -14,23 +14,22 @@ logger = logging.getLogger(__name__)
 def analyze_outdated(local_dependencies: dict) -> list:
     """
     Cross-references local dependency versions with PyPI data.
-    Ignores packages with undefined versions ("Unknown" or "Desconhecida").
     
     Args:
         local_dependencies (dict[str, str]): A dictionary mapping package names to their local versions.
         
     Returns:
-        list[dict[str, str]]: A list of dictionaries containing details about outdated or problematic packages.
+        list[dict[str, Any]]: A list of dictionaries containing details about outdated or problematic packages.
     """
     outdated_packages = []
 
     for package_name, current_version in local_dependencies.items():
         if current_version in ["Unknown", "Desconhecida"]:
-            continue  # Skip this package because we can't compare it
+            continue
 
-        # Safety net: tries to query PyPI, if it fails, standardizes the error!
         try:
-            latest_version, upload_date = get_pypi_info(package_name)
+            # Captura os 3 valores retornados pelo novo pypi_client
+            latest_version, upload_date, size_bytes = get_pypi_info(package_name)
         except Exception as e:
             logger.warning(f"Connection error for {package_name}: {e}")
             outdated_packages.append(
@@ -39,6 +38,7 @@ def analyze_outdated(local_dependencies: dict) -> list:
                     "current_version": current_version,
                     "latest_version": "Error",
                     "upload_date": "N/A",
+                    "size_bytes": 0,
                     "status": "connection_error",
                 }
             )
@@ -51,11 +51,13 @@ def analyze_outdated(local_dependencies: dict) -> list:
                     "current_version": current_version,
                     "latest_version": "Not Found",
                     "upload_date": "N/A",
+                    "size_bytes": 0,
                     "status": "not_found",
                 }
             )
             continue
 
+        # Comparação robusta de versões
         if parse(current_version) < parse(latest_version):
             outdated_packages.append(
                 {
@@ -63,6 +65,7 @@ def analyze_outdated(local_dependencies: dict) -> list:
                     "current_version": current_version,
                     "latest_version": latest_version,
                     "upload_date": upload_date,
+                    "size_bytes": size_bytes,
                     "status": "outdated",
                 }
             )

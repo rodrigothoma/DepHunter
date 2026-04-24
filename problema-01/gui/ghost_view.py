@@ -1,22 +1,17 @@
 """
-Module responsible for rendering the Ghost Dependencies view.
+Módulo responsável pela renderização da visualização de Dependências Fantasmas (Ghost).
 """
 
 import streamlit as st
 
-
-def render(ghosts_dict: dict[str, list[str]]) -> None:
+def render(ghosts_list: list[dict]) -> None:
     """
-    Renders the Ghost Dependencies tab with found packages and their file locations.
-
-    Displays a counter of ghost packages found, an explanation card, and for each
-    ghost package an expandable list of files where it was imported.
-
+    Renderiza a aba de Dependências Fantasmas com pacotes, metadados e caminhos de ficheiros.
+    
     Args:
-        ghosts_dict: dictionary where keys are package names and values are
-                     lists of file paths where the package was imported.
+        ghosts_list: lista de dicionários contendo 'package', 'files', 'upload_date' e 'size_bytes'.
     """
-    total = len(ghosts_dict)
+    total = len(ghosts_list)
 
     col1, col2 = st.columns([1, 3])
     with col1:
@@ -24,7 +19,7 @@ def render(ghosts_dict: dict[str, list[str]]) -> None:
             f"""
         <div class="info-card" style="text-align:center">
             <div class="info-card-label">
-                <i class="fa-solid fa-ghost"></i> Ghosts Found
+                <i class="fa-solid fa-ghost"></i> Fantasmas Encontrados
             </div>
             <div style="font-size:2.5rem;font-weight:700;color:#e2e8f0">{total}</div>
         </div>
@@ -35,8 +30,8 @@ def render(ghosts_dict: dict[str, list[str]]) -> None:
         st.markdown(
             """
         <div class="info-card">
-            <div class="info-card-label">What are Ghosts?</div>
-            <div class="info-card-text">Packages <strong class="purple">imported in code</strong> but never declared in config files.</div>
+            <div class="info-card-label">O que são Fantasmas?</div>
+            <div class="info-card-text">Pacotes <strong class="purple">importados no código</strong>, mas não declarados nos ficheiros de configuração.</div>
         </div>
         """,
             unsafe_allow_html=True,
@@ -44,16 +39,28 @@ def render(ghosts_dict: dict[str, list[str]]) -> None:
 
     st.divider()
 
-    if not ghosts_dict:
-        st.success("✅ No ghost dependencies found!")
+    if not ghosts_list:
+        st.success("✅ Nenhuma dependência fantasma encontrada!")
         return
 
-    st.error(f"🚨 {total} ghost package(s) detected!")
+    st.error(f"🚨 {total} pacote(s) fantasma detectado(s)!")
 
-    for package, files in ghosts_dict.items():
-        with st.expander(f"📦 {package} — {len(files)} file(s)"):
+    for ghost in ghosts_list:
+        pkg_name = ghost.get("package", "desconhecido")
+        files = ghost.get("files", [])
+        
+        # Formatação de metadados
+        raw_date = ghost.get("upload_date", "N/A")
+        date_str = raw_date[:10] if raw_date != "N/A" else "N/A"
+        size_kb = ghost.get("size_bytes", 0) / 1024
+
+        # Título enriquecido para o componente de expansão (conforme US06)
+        expander_title = f"📦 {pkg_name} — {len(files)} ficheiro(s) | 📅 {date_str} | 📏 {size_kb:.2f} KB"
+        
+        with st.expander(expander_title):
+            st.info(f"**Dados do PyPI:** Última versão lançada em {date_str} com aproximadamente {size_kb:.2f} KB.")
+            st.write("**Onde este pacote foi importado:**")
             for f in files:
                 st.markdown(
-                    f'<div class="ghost-tag"><span>👻</span><code>{f}</code></div>',
-                    unsafe_allow_html=True,
+                    f'<div class="ghost-filepath">📄 {f}</div>', unsafe_allow_html=True
                 )

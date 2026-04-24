@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 def build_json_report(analysis_results: dict[str, Any]) -> str:
     """
     Builds and returns the JSON report as a string.
+    Now includes enriched metadata for all categories.
 
     Args:
         analysis_results (dict[str, Any]): Dictionary containing the analysis results.
@@ -25,12 +26,13 @@ def build_json_report(analysis_results: dict[str, Any]) -> str:
     Returns:
         str: Formatted JSON string.
     """
+
     report = {
         "timestamp": datetime.now().isoformat(),
         "summary": {
-            "zombies_count": len(analysis_results["zombies"]),
-            "ghosts_count": len(analysis_results["ghosts"]),
-            "outdated_count": len(analysis_results["outdated"]),
+            "zombies_count": len(analysis_results.get("zombies", [])),
+            "ghosts_count": len(analysis_results.get("ghosts", [])),
+            "outdated_count": len(analysis_results.get("outdated", [])),
         },
         "details": analysis_results,
     }
@@ -44,9 +46,6 @@ def generate_json_report(analysis_results: dict[str, Any], output_path: str) -> 
     Args:
         analysis_results (dict[str, Any]): Dictionary containing the analysis results.
         output_path (str): The absolute or relative path where the JSON file will be saved.
-
-    Returns:
-        None
     """
     json_str = build_json_report(analysis_results)
 
