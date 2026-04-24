@@ -23,7 +23,7 @@ def extract_python_imports(file_path: str) -> dict:
                 for alias in node.names:
                     imports_set.add(alias.name.split(".")[0])
             elif isinstance(node, ast.ImportFrom):
-                if node.module:
+                if node.level == 0 and node.module:
                     imports_set.add(node.module.split(".")[0])
 
     except Exception as e:
@@ -55,7 +55,7 @@ def extract_notebook_imports(file_path: str) -> dict:
                 for alias in node.names:
                     imports_set.add(alias.name.split(".")[0])
             elif isinstance(node, ast.ImportFrom):
-                if node.module:
+                if node.level == 0 and node.module:
                     imports_set.add(node.module.split(".")[0])
 
     except Exception as e:
