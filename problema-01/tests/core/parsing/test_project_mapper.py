@@ -65,3 +65,22 @@ def test_map_local_modules_empty_input():
     assert isinstance(shadowed, set)
     assert len(local) == 0
     assert len(shadowed) == 0
+
+
+def test_map_local_modules_supports_namespace_packages():
+    """
+    Ensures that folders without __init__.py (Namespace Packages)
+    are also mapped as local modules to prevent False Ghosts.
+    """
+    source_files = [
+        "src/api/client.py",
+    ]
+
+    local_modules, shadowed = map_local_modules(
+        source_files, project_name="my_project", declared_deps=[]
+    )
+
+    # Both the file 'client' and its parent folder 'api' must be local!
+    assert "client" in local_modules
+    assert "api" in local_modules
+    assert not shadowed
