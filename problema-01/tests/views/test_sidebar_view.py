@@ -10,8 +10,7 @@ from streamlit.testing.v1 import AppTest
 
 def test_sidebar_rendering_and_interaction() -> None:
     """
-    Tests the basic rendering of the sidebar and the behavior of the
-    analysis settings expander, checkboxes, and custom folder input.
+    Tests the basic rendering of the sidebar components and the demo button.
     """
 
     def sidebar_app() -> None:
@@ -31,18 +30,10 @@ def test_sidebar_rendering_and_interaction() -> None:
     # 1. Verifica se renderizou sem erros
     assert not at.exception
 
-    # 2. Verifica os expanders na sidebar com os labels corretos
-    assert len(at.sidebar.expander) >= 2
-    assert at.sidebar.expander[0].label == "Analysis Settings"
-    assert at.sidebar.expander[1].label == "About DepHunter"
+    # 2. Verifica o expander existente
+    assert len(at.sidebar.expander) == 1
+    assert at.sidebar.expander[0].label == "About DepHunter"
 
-    # 3. Verifica o campo de texto para pasta customizada dentro do expander
-    assert len(at.sidebar.text_input) > 0
-    assert at.sidebar.text_input[0].label == "Add custom folder:"
-
-    # 4. Verifica que os checkboxes das pastas padrão foram renderizados
-    assert len(at.sidebar.checkbox) > 0
-
-    # 5. Verifica o botão de demo
+    # 3. Verifica o botão de demo (só aparece quando não há análise em andamento)
     assert len(at.sidebar.button) > 0
-    assert at.sidebar.button[0].label == "🚀 Start Demo Analysis"
+    assert at.sidebar.button[0].label == "Start Demo Analysis"
