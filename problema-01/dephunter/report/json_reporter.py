@@ -15,7 +15,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
-def build_json_report(analysis_results: dict) -> str:
+def build_json_report(analysis_results: dict[str, Any]) -> str:
     """
     Builds and returns the JSON report as a string.
 
@@ -37,7 +37,7 @@ def build_json_report(analysis_results: dict) -> str:
     return json.dumps(report, indent=4, ensure_ascii=False)
 
 
-def generate_json_report(analysis_results: dict, output_path: str) -> None:
+def generate_json_report(analysis_results: dict[str, Any], output_path: str) -> None:
     """
     Transforms the analysis dictionary into a structured JSON file and saves it to disk.
 

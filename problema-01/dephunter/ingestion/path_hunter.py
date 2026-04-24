@@ -2,8 +2,8 @@
 Directory Traversal Module (Path Hunter).
 
 Responsible for recursively walking through the extracted project directory
-and collecting the absolute paths of all files found. This module is crucial for the next step, 
-where we will filter out unwanted paths and file types. It ensures that we have a comprehensive list of all files to work with 
+and collecting the absolute paths of all files found. This module is crucial for the next step,
+where we will filter out unwanted paths and file types. It ensures that we have a comprehensive list of all files to work with
 before applying any filters.
 """
 

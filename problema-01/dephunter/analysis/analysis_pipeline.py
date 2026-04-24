@@ -1,9 +1,9 @@
 """
-Pipeline da Análise de Dependências.
+Dependency Analysis Pipeline.
 
-Orquestra a análise cruzando os dados brutos extraídos do Parsing
-para identificar dependências zumbis, fantasmas e desatualizadas,
-filtrando bibliotecas nativas e o próprio projeto.
+Orchestrates the analysis by cross-referencing raw data extracted from Parsing
+to identify zombie, ghost, and outdated dependencies, filtering out native
+libraries, the project itself, and dynamic local modules.
 """
 
 from dephunter.analysis.zombie_analyzer import analyze_zombies
@@ -18,45 +18,51 @@ def run_analysis(
     installed_versions_dict: dict[str, str],
     used_dependencies_raw: list[str],
     import_map: dict[str, list[str]],
+    dynamic_local_modules: set[str],
 ) -> dict[str, list | dict]:
     """
-    Orquestra toda a etapa de análise das dependências do projeto.
+    Orchestrates the entire dependency analysis stage of the project.
 
-    Recebe os dados brutos do módulo de Parsing, limpa os imports
-    (removendo bibliotecas nativas e o próprio projeto) e aciona
-    os analisadores para gerar os dados do relatório final.
+    Receives raw data from the Parsing module, cleans the imports
+    (removing native libraries, the project itself, and local modules),
+    and triggers the analyzers to generate the final report data.
 
     Args:
-        project_name (str): Nome do projeto sendo analisado.
-        declared_dependencies_list (list[str]): Lista com todos os nomes dos pacotes declarados nas configurações.
-        installed_versions_dict (dict[str, str]): Dicionário com as versões instaladas (pacote -> versão).
-        used_dependencies_raw (list[str]): Lista com todos os imports encontrados no código-fonte.
-        import_map (dict[str, list[str]]): Mapeamento de cada import para a lista de arquivos onde foi encontrado.
+        project_name (str): Name of the project being analyzed.
+        declared_dependencies_list (list[str]): List of all package names declared in the config files.
+        installed_versions_dict (dict[str, str]): Dictionary with installed versions (package -> version).
+        used_dependencies_raw (list[str]): List of all imports found in the source code.
+        import_map (dict[str, list[str]]): Mapping of each import to the list of files where it was found.
+        dynamic_local_modules (set[str]): Dynamically mapped local files to avoid false ghosts.
 
     Returns:
-        dict[str, list | dict]: Dicionário contendo os resultados das análises estruturados pelas chaves:
-                                'zombies' (list), 'ghosts' (dict) e 'outdated' (list).
+        dict[str, list | dict]: Dictionary containing the analysis results structured by keys:
+                                'zombies' (list), 'ghosts' (dict), and 'outdated' (list).
     """
-    # 0. Preparação de Dados
-    print("0. Limpando imports nativos...")
-    clean_used_dependencies = analyze_native(used_dependencies_raw, project_name)
-    clean_import_map = filter_import_map(import_map, project_name)
+    # 0. Data Preparation
+    print("🧹 0. Cleaning native and local imports...")
+    clean_used_dependencies = analyze_native(
+        used_dependencies_raw, project_name, dynamic_local_modules
+    )
+    clean_import_map = filter_import_map(
+        import_map, project_name, dynamic_local_modules
+    )
 
-    # 1. Análise de Zumbis
-    print("1. Caçando pacotes Zumbis...")
-    # Passamos a lista completa de pacotes declarados
+    # 1. Zombie Analysis
+    print("🧟 1. Hunting for Zombie packages...")
+    # Pass the complete list of declared packages
     zombies = analyze_zombies(declared_dependencies_list, clean_used_dependencies)
 
-    # 2. Análise de Fantasmas
-    print("2. Procurando pacotes Fantasmas...")
-    # Passamos a lista completa de pacotes declarados
+    # 2. Ghost Analysis
+    print("👻 2. Searching for Ghost packages...")
+    # Pass the complete list of declared packages
     ghosts = analyze_ghosts(declared_dependencies_list, clean_import_map)
 
-    # 3. Análise de Desatualizados
-    print("3. Verificando pacotes Desatualizados...")
-    # Passamos o dicionário de versões instaladas para o PyPI client
+    # 3. Outdated Analysis
+    print("⏳ 3. Checking for Outdated packages...")
+    # Pass the dictionary of installed versions to the PyPI client
     outdated = analyze_outdated(installed_versions_dict)
 
-    print("✅ Análise finalizada com sucesso!\n")
+    print("✅ Analysis finished successfully!\n")
 
     return {"zombies": zombies, "ghosts": ghosts, "outdated": outdated}
