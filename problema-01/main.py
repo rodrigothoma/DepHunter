@@ -3,6 +3,7 @@ Main entry point for DepHunter.
 Links Ingestion, Parsing, and Analysis in a single pipeline.
 """
 
+from typing import Any
 from dephunter import (
     run_ingestion,
     run_parsing,
@@ -10,7 +11,19 @@ from dephunter import (
 )
 
 
-def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] = None) -> dict:
+def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] | None = None) -> dict[str, Any]:
+    """
+    Executes the complete DepHunter pipeline: ingestion, parsing, and analysis.
+
+    Args:
+        zip_path (str): The path to the ZIP file or directory to be analyzed.
+        custom_paths_to_ignore (list[str] | None, optional): Additional paths to ignore 
+            during ingestion. Defaults to None.
+
+    Returns:
+        dict[str, Any]: The final analysis report containing zombies, ghosts, 
+            outdated packages, and shadowed modules.
+    """
     print("🚀 STARTING DEP HUNTER 🚀\n")
 
     # 1. INGESTION
