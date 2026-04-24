@@ -20,7 +20,7 @@ from gui import (
     sidebar_view,
 )
 from gui.progress_view import render_progress
-from dephunter.ingestion.path_hunter import peek_project_folders
+from dephunter.ingestion.decompressor import peek_project_folders
 from dephunter.constants import DEMO_ZIP_PATH, DEFAULT_PATHS_TO_IGNORE
 from gui.styles import load_css
 from gui.functions import render_metrics
