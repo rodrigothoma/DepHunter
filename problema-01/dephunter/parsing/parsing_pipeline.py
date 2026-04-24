@@ -8,6 +8,7 @@ dependencies and their versions from project configuration files.
 
 from dephunter.parsing.import_parser import process_all_imports
 from dephunter.parsing.dep_parser import process_all_dependencies
+from dephunter.parsing.project_mapper import map_local_modules
 
 
 def run_parsing(important_files: dict[str, list[str]]) -> dict:
@@ -17,13 +18,18 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
     """
 
     print("📖 1. Extracting imports from source code files...")
-    # O import_parser faz todo o trabalho de iterar .py e .ipynb e devolve o mapa pronto
     import_map = process_all_imports(important_files)
 
     print("📋 2. Extracting declared dependencies and versions...")
-    # O dep_parser lê toml, txt, locks e resolve as versões internamente
     declared_deps, installed_versions, project_name = process_all_dependencies(
         important_files
+    )
+
+    print("🔍 3. Mapping dynamic local modules...")
+    dynamic_local_modules, shadowed_modules = map_local_modules(
+        source_files=important_files.get("source_code", []),
+        project_name=project_name,
+        declared_deps=list(declared_deps),
     )
 
     print("✅ Raw parsing finished!\n")
@@ -34,4 +40,6 @@ def run_parsing(important_files: dict[str, list[str]]) -> dict:
         "import_map": import_map,
         "declared_deps": list(declared_deps),
         "installed_versions": installed_versions,
+        "dynamic_local_modules": dynamic_local_modules,
+        "shadowed_modules": shadowed_modules,
     }
