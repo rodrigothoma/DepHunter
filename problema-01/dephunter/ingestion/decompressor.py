@@ -2,8 +2,8 @@
 Module responsible for the initial data ingestion stage.
 
 It contains the function that decompresses the project to be analyzed. It creates a
-temporary directory to store the extracted files and returns the path to this 
-directory to be used later by the `path_hunter` module, which will search for 
+temporary directory to store the extracted files and returns the path to this
+directory to be used later by the `path_hunter` module, which will search for
 relevant files.
 """
 
@@ -32,8 +32,10 @@ def extract_project(zip_file_path: str) -> str:
         raise FileNotFoundError(f"Error: The file was not found at {zip_file_path}")
 
     if not zipfile.is_zipfile(zip_file_path):
-        raise ValueError(f"Error: The provided file is not a valid .zip archive: {zip_file_path}")
-    
+        raise ValueError(
+            f"Error: The provided file is not a valid .zip archive: {zip_file_path}"
+        )
+
     temp_directory = tempfile.mkdtemp(prefix="analysis_project_")
 
     with zipfile.ZipFile(zip_file_path, "r") as zip_ref:
