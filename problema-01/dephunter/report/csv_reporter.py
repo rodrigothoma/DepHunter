@@ -14,7 +14,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-def build_csv_report(analysis_results: dict) -> str:
+def build_csv_report(analysis_results: dict[str, Any]) -> str:
     """
     Builds and returns the CSV report as a string.
 
@@ -25,7 +25,11 @@ def build_csv_report(analysis_results: dict) -> str:
         str: Formatted CSV string.
     """
     output = io.StringIO()
-    writer = csv.writer(output)
+
+    # Native instruction to ensure column separation in Excel
+    output.write("sep=;\n")
+
+    writer = csv.writer(output, delimiter=";")
     writer.writerow(["Category", "Package", "Details"])
 
     for pkg in analysis_results.get("zombies", []):
@@ -47,7 +51,7 @@ def build_csv_report(analysis_results: dict) -> str:
     return output.getvalue()
 
 
-def generate_csv_report(analysis_results: dict, output_path: str) -> None:
+def generate_csv_report(analysis_results: dict[str, Any], output_path: str) -> None:
     """
     Generates a CSV file where each row is an occurrence found by the analyzers.
 

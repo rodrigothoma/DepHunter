@@ -54,5 +54,6 @@ def render(ghosts_dict: dict[str, list[str]]) -> None:
         with st.expander(f"📦 {package} — {len(files)} file(s)"):
             for f in files:
                 st.markdown(
-                    f'<div class="ghost-filepath">📄 {f}</div>', unsafe_allow_html=True
+                    f'<div class="ghost-tag"><span>👻</span><code>{f}</code></div>',
+                    unsafe_allow_html=True,
                 )

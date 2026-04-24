@@ -4,3 +4,4 @@ __pycache__/
 .idea/
 uv.lock
 *.egg-info/
+.pytest_cache/
