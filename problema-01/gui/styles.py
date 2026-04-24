@@ -1,5 +1,5 @@
-"""styles.py
-Helper para carregar e injetar o CSS global na aplicação Streamlit.
+"""
+Helper module to load and inject global CSS into the Streamlit application.
 """
 
 import streamlit as st
@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def load_css() -> None:
-    """Lê o arquivo CSS e injeta no HTML da página."""
+    """Reads the CSS file and injects it into the page's HTML."""
     css_path = Path(__file__).parent / "static" / "css" / "styles.css"
     with open(css_path, "r", encoding="utf-8") as f:
         css = f.read()
