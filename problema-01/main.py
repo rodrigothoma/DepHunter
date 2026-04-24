@@ -31,6 +31,7 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] = None) -> di
         installed_versions_dict=extracted_data["installed_versions"],
         used_dependencies_raw=extracted_data["raw_imports"],
         import_map=extracted_data["import_map"],
+        dynamic_local_modules=extracted_data.get("dynamic_local_modules", set()),
     )
 
     # FINAL REPORT
@@ -40,6 +41,15 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] = None) -> di
     print(
         f"📁 Analyzed Project: {extracted_data.get('project_name', 'Name not found')}\n"
     )
+
+    shadows = extracted_data.get("shadowed_modules", set())
+    if shadows:
+        print("⚠️  WARNING: MODULE SHADOWING DETECTED!")
+        for shadow in shadows:
+            print(
+                f"  -> You have a local file/folder named '{shadow}' that is blocking a PyPI package!"
+            )
+        print()
 
     print("🧟 ZOMBIES (Declared in config, but NEVER used):")
     if report["zombies"]:
@@ -70,4 +80,5 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] = None) -> di
         print("  (✅ Everything up-to-date or versions not specified.)")
     print("===============================================\n")
 
+    report["shadowed_modules"] = list(shadows)
     return report

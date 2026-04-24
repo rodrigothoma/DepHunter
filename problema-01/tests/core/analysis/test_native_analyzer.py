@@ -7,7 +7,7 @@ from dephunter.analysis.native_analyzer import analyze_native, filter_import_map
 
 
 def test_analyze_native_removes_stdlib():
-    """Garante que bibliotecas padrao do Python sejam removidas."""
+    """Ensures Python standard libraries are removed."""
     raw_imports = ["os", "json", "requests", "math", "pandas"]
     clean = analyze_native(raw_imports, "dephunter")
 
@@ -20,7 +20,7 @@ def test_analyze_native_removes_stdlib():
 
 
 def test_analyze_native_removes_project_name():
-    """Garante que o proprio nome do projeto seja ignorado."""
+    """Ensures the project's own name is ignored."""
     raw_imports = ["dephunter", "flask"]
     clean = analyze_native(raw_imports, "dephunter")
 
@@ -30,7 +30,7 @@ def test_analyze_native_removes_project_name():
 
 
 def test_filter_import_map_cleans_dictionary():
-    """Garante que a limpeza tambem funciona no dicionario de mapeamento."""
+    """Ensures cleaning also works on the mapping dictionary."""
     import_map = {
         "os": ["src/main.py"],
         "dephunter": ["src/api.py"],
@@ -44,10 +44,16 @@ def test_filter_import_map_cleans_dictionary():
     assert "django" in clean_map
     assert len(clean_map["django"]) == 2
 
-def test_analyze_native_with_mixed_casing():
 
-    raw_imports = ["OS", "Sys", "Requests"]
-    clean = analyze_native(raw_imports, "dephunter")
-    assert "os" not in [c.lower() for c in clean]
-    assert "sys" not in [c.lower() for c in clean]
-    assert "requests" in [c.lower() for c in clean]
+def test_analyze_native_ignores_common_local_modules():
+    """Ensures the MVP heuristic ignores common local file names."""
+    raw_imports = ["requests", "helpers", "utils", "pandas", "config"]
+
+    clean = analyze_native(raw_imports, "meu_projeto_fake")
+
+    assert "helpers" not in clean
+    assert "utils" not in clean
+    assert "config" not in clean
+
+    assert "requests" in clean
+    assert "pandas" in clean

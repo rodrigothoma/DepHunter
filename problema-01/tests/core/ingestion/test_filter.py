@@ -6,9 +6,9 @@ from dephunter.ingestion.filter import file_filter
 
 
 def test_file_filter_ignores_directories():
-    """Verifica se arquivos dentro de pastas ignoradas sao descartados ($O(1)$ set disjoint)."""
+    """Checks if files inside ignored folders are discarded ($O(1)$ set disjoint)."""
     paths = [
-        "src/main.py",  # Unico que precisa passar
+        "src/main.py",  # Only one that needs to pass
         "tests/test_main.py",
         "docs/index.md",
         ".venv/lib/requests.py",
@@ -24,7 +24,7 @@ def test_file_filter_ignores_directories():
 
 
 def test_file_filter_categorizes_correctly():
-    """Garante que o Dispatch Table roteia os arquivos para as chaves corretas."""
+    """Ensures the Dispatch Table routes files to the correct keys."""
     paths = [
         "src/app.py",
         "requirements.txt",
@@ -43,7 +43,7 @@ def test_file_filter_categorizes_correctly():
 
 
 def test_file_filter_ignores_invalid_extensions():
-    """Garante que arquivos sem extensao permitida sao descartados."""
+    """Ensures files without an allowed extension are discarded."""
     paths = ["src/image.png", "readme.md", "src/main.py", "build/exec.exe"]
 
     result = file_filter(paths, [])

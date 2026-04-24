@@ -28,7 +28,7 @@ def test_render_clean_project() -> None:
 
     assert not at.exception
     assert len(at.success) == 1
-    assert "Excellent! No ghost dependencies" in at.success[0].value
+    assert "No ghost dependencies found!" in at.success[0].value
 
 
 def test_render_with_ghosts() -> None:
@@ -53,8 +53,8 @@ def test_render_with_ghosts() -> None:
 
     assert not at.exception
     assert len(at.error) == 1
-    assert "Attention: " in at.error[0].value
+    assert "ghost package(s) detected!" in at.error[0].value
 
     assert len(at.expander) == 2
-    assert at.expander[0].label == "📦 requests"
-    assert at.expander[1].label == "📦 pandas"
+    assert at.expander[0].label == "📦 requests — 1 file(s)"
+    assert at.expander[1].label == "📦 pandas — 2 file(s)"
