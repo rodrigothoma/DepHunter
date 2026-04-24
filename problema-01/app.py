@@ -38,7 +38,7 @@ def render_header() -> None:
             <div class="dh-title">Dep<span>Hunter</span></div>
             <div class="dh-subtitle">Static Dependency Analysis Tool</div>
         </div>
-        <div class="dh-badge">v2.0</div>
+        <div class="dh-badge">v1.0</div>
     </div>
     """,
         unsafe_allow_html=True,
