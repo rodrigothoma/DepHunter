@@ -59,6 +59,8 @@ def initialize_state() -> None:
         st.session_state.uploader_key = 0
     if "paths_to_ignore" not in st.session_state:
         st.session_state.paths_to_ignore = DEFAULT_PATHS_TO_IGNORE
+    if "include_dev_groups" not in st.session_state:
+        st.session_state.include_dev_groups = False
     if "hunt_started" not in st.session_state:
         st.session_state.hunt_started = False
     if "use_demo" not in st.session_state:
@@ -128,7 +130,10 @@ def run_analysis_ui(uploaded_zip_path: str) -> None:
                 "waiting",
                 "Dependency Hunt in Progress...",
             )
-            extracted_data = run_parsing(categorized_files)
+            extracted_data = run_parsing(
+                categorized_files,
+                include_dev_groups=st.session_state.include_dev_groups,
+            )
             time.sleep(0.3)
 
             # --- PHASE 3 ---
@@ -179,7 +184,7 @@ def render_tabs(results: dict[str, Any]) -> None:
     Renders metrics, alerts, and analysis results into separate UI tabs.
 
     Args:
-        results (dict[str, Any]): The analysis results dictionary containing 
+        results (dict[str, Any]): The analysis results dictionary containing
             zombies, ghosts, outdated packages, and shadowed modules.
     """
     render_metrics(results)
@@ -265,6 +270,21 @@ def main():
                         st.warning(
                             "Could not preview folders. Default filters will be applied."
                         )
+
+                    st.markdown("<br>", unsafe_allow_html=True)
+
+                    # --- Dev groups toggle ---
+                    st.session_state.include_dev_groups = st.checkbox(
+                        "Include dev/CI dependency groups (`[dependency-groups]`)",
+                        value=False,
+                        help=(
+                            "When enabled, groups like `tests`, `docs`, `typing`, `pre-commit` "
+                            "declared in `[dependency-groups]` are included in the analysis. "
+                            "This will increase the zombie count for tool packages (pytest, ruff, "
+                            "sphinx, mypy...) that are never imported in runtime code. "
+                            "Leave unchecked for a runtime-only analysis."
+                        ),
+                    )
 
                     st.markdown("<br>", unsafe_allow_html=True)
 

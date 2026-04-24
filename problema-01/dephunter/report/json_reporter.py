@@ -17,16 +17,17 @@ logger = logging.getLogger(__name__)
 
 def build_json_report(analysis_results: dict[str, Any]) -> str:
     """
-    Builds and returns the JSON report as a string.
-    Now includes enriched metadata for all categories.
+    Builds and returns the JSON report as a formatted string.
+
+    Includes a timestamp, a summary with counts per category, and the
+    full enriched analysis details for all zombies, ghosts, and outdated packages.
 
     Args:
-        analysis_results (dict[str, Any]): Dictionary containing the analysis results.
+        analysis_results: Dictionary containing 'zombies', 'ghosts', and 'outdated' lists.
 
     Returns:
-        str: Formatted JSON string.
+        A pretty-printed JSON string with ensure_ascii=False for Unicode safety.
     """
-
     report = {
         "timestamp": datetime.now().isoformat(),
         "summary": {
@@ -43,13 +44,18 @@ def generate_json_report(analysis_results: dict[str, Any], output_path: str) -> 
     """
     Transforms the analysis dictionary into a structured JSON file and saves it to disk.
 
+    Creates any missing parent directories before writing. Safe to call
+    with bare filenames (no directory component).
+
     Args:
-        analysis_results (dict[str, Any]): Dictionary containing the analysis results.
-        output_path (str): The absolute or relative path where the JSON file will be saved.
+        analysis_results: Dictionary containing 'zombies', 'ghosts', and 'outdated' lists.
+        output_path: The absolute or relative path where the JSON file will be saved.
     """
     json_str = build_json_report(analysis_results)
 
-    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    dir_name = os.path.dirname(os.path.abspath(output_path))
+    if dir_name:
+        os.makedirs(dir_name, exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(json_str)

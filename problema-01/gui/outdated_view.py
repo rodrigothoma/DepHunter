@@ -1,5 +1,8 @@
 """
-GUI Module for Outdated Packages Visualization.
+Outdated Dependencies GUI Visualization Module.
+
+Renders the Outdated Dependencies tab with version comparison details
+and separate sections for packages that could not be resolved on PyPI.
 """
 
 import streamlit as st
@@ -14,10 +17,10 @@ def render(outdated_list: list) -> None:
     card, a version comparison table, and expandable sections for warnings and errors.
 
     Args:
-        outdated_list: list of dictionaries containing package version information,
+        outdated_list: List of dictionaries containing package version information,
                        where each dict has keys 'package', 'current_version',
-                       'latest_version', 'upload_date' and 'status'
-                       ('outdated', 'not_found' or 'connection_error').
+                       'latest_version', 'upload_date', 'size_bytes', and 'status'
+                       (one of 'outdated', 'not_found', or 'connection_error').
     """
     outdated_items = [r for r in outdated_list if r.get("status") == "outdated"]
     not_found_items = [r for r in outdated_list if r.get("status") == "not_found"]

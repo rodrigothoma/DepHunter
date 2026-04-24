@@ -1,60 +1,145 @@
 """
 Tests for the Native and Project Imports Filtering Module.
+
+Covers: stdlib filtering, project self-import filtering, dynamic local module
+filtering, underscore-prefixed private/stub import filtering, and import map cleaning.
 """
 
-import sys
+import pytest
 from dephunter.analysis.native_analyzer import analyze_native, filter_import_map
 
 
-def test_analyze_native_removes_stdlib():
-    """Ensures Python standard libraries are removed."""
-    raw_imports = ["os", "json", "requests", "math", "pandas"]
-    clean = analyze_native(raw_imports, "dephunter", set())
-
-    assert "os" not in clean
-    assert "json" not in clean
-    assert "math" not in clean
-    assert "requests" in clean
-    assert "pandas" in clean
-    assert len(clean) == 2
+# ---------------------------------------------------------------------------
+# analyze_native
+# ---------------------------------------------------------------------------
 
 
-def test_analyze_native_removes_project_name():
-    """Ensures the project's own name is ignored."""
-    raw_imports = ["dephunter", "flask"]
-    clean = analyze_native(raw_imports, "dephunter", set())
+def test_filters_stdlib_imports():
+    """Standard library modules must be removed from the clean list."""
+    raw = ["os", "sys", "json", "requests"]
+    result = analyze_native(raw, "myproject", set())
+    assert "os" not in result
+    assert "sys" not in result
+    assert "json" not in result
+    assert "requests" in result
 
-    assert "dephunter" not in clean
-    assert "flask" in clean
-    assert len(clean) == 1
+
+def test_filters_project_self_import():
+    """The project's own name must not appear in its own dependency list."""
+    raw = ["myproject", "requests"]
+    result = analyze_native(raw, "myproject", set())
+    assert "myproject" not in result
+    assert "requests" in result
 
 
-def test_filter_import_map_cleans_dictionary():
-    """Ensures cleaning also works on the mapping dictionary."""
+def test_filters_dynamic_local_modules():
+    """Modules identified as local at runtime must be excluded."""
+    raw = ["utils", "helpers", "requests"]
+    local_modules = {"utils", "helpers"}
+    result = analyze_native(raw, "myproject", local_modules)
+    assert "utils" not in result
+    assert "helpers" not in result
+    assert "requests" in result
+
+
+def test_filters_underscore_prefixed_imports():
+    """
+    Private and type-stub modules starting with '_' must be excluded.
+    '_typeshed' is the canonical real-world case (found in Flask source).
+    """
+    raw = ["_typeshed", "_thread", "_io", "requests"]
+    result = analyze_native(raw, "myproject", set())
+    assert "_typeshed" not in result
+    assert "_thread" not in result
+    assert "_io" not in result
+    assert "requests" in result
+
+
+def test_returns_sorted_deduplicated_list():
+    """Output must be sorted and contain no duplicates."""
+    raw = ["requests", "flask", "requests", "flask", "click"]
+    result = analyze_native(raw, "myproject", set())
+    assert result == sorted(set(result))
+    assert len(result) == len(set(result))
+
+
+def test_empty_raw_imports_returns_empty():
+    """An empty import list must produce an empty result."""
+    result = analyze_native([], "myproject", set())
+    assert result == []
+
+
+def test_all_imports_filtered_returns_empty():
+    """When every import is native or local, the result must be empty."""
+    raw = ["os", "sys", "_typeshed"]
+    result = analyze_native(raw, "myproject", set())
+    assert result == []
+
+
+# ---------------------------------------------------------------------------
+# filter_import_map
+# ---------------------------------------------------------------------------
+
+
+def test_filter_import_map_removes_stdlib():
+    """Stdlib keys must be removed from the import map."""
     import_map = {
         "os": ["src/main.py"],
-        "dephunter": ["src/api.py"],
-        "django": ["src/app.py", "src/models.py"],
+        "requests": ["src/api.py"],
     }
-
-    clean_map = filter_import_map(import_map, "dephunter", set())
-
-    assert "os" not in clean_map
-    assert "dephunter" not in clean_map
-    assert "django" in clean_map
-    assert len(clean_map["django"]) == 2
+    result = filter_import_map(import_map, "myproject", set())
+    assert "os" not in result
+    assert "requests" in result
 
 
-def test_analyze_native_ignores_dynamic_local_modules():
-    """Ensures dynamic local modules are ignored correctly."""
-    raw_imports = ["requests", "helpers", "utils", "pandas", "config"]
-    dynamic_locals = {"helpers", "utils", "config"}
+def test_filter_import_map_removes_project_name():
+    """The project's own name must be removed from the import map."""
+    import_map = {
+        "myproject": ["src/utils.py"],
+        "flask": ["src/app.py"],
+    }
+    result = filter_import_map(import_map, "myproject", set())
+    assert "myproject" not in result
+    assert "flask" in result
 
-    clean = analyze_native(raw_imports, "meu_projeto_fake", dynamic_locals)
 
-    assert "helpers" not in clean
-    assert "utils" not in clean
-    assert "config" not in clean
+def test_filter_import_map_removes_local_modules():
+    """Local module keys must be removed from the import map."""
+    import_map = {
+        "helpers": ["src/main.py"],
+        "requests": ["src/api.py"],
+    }
+    result = filter_import_map(import_map, "myproject", {"helpers"})
+    assert "helpers" not in result
+    assert "requests" in result
 
-    assert "requests" in clean
-    assert "pandas" in clean
+
+def test_filter_import_map_removes_underscore_prefixed():
+    """
+    Keys starting with '_' must be removed from the import map.
+    Covers the _typeshed false-positive case found during Flask analysis.
+    """
+    import_map = {
+        "_typeshed": ["src/flask/app.py", "src/flask/typing.py"],
+        "_thread": ["src/internal.py"],
+        "requests": ["src/api.py"],
+    }
+    result = filter_import_map(import_map, "myproject", set())
+    assert "_typeshed" not in result
+    assert "_thread" not in result
+    assert "requests" in result
+
+
+def test_filter_import_map_preserves_file_lists():
+    """File path lists must be preserved exactly for passing keys."""
+    import_map = {
+        "requests": ["src/api.py", "src/client.py"],
+    }
+    result = filter_import_map(import_map, "myproject", set())
+    assert result["requests"] == ["src/api.py", "src/client.py"]
+
+
+def test_filter_import_map_empty_returns_empty():
+    """An empty import map must produce an empty result."""
+    result = filter_import_map({}, "myproject", set())
+    assert result == {}

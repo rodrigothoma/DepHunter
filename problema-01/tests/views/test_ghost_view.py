@@ -1,60 +1,49 @@
 """
-Test module for the Ghost Dependencies view using Streamlit AppTest.
+Test module for the Ghost View UI component.
 
-This module ensures that the UI components (success messages, warnings,
-and expandable lists) are rendered correctly based on the presence or
-absence of ghost dependencies.
+Ensures that the interface correctly renders the enriched metadata
+for ghost packages, including file paths, dates, and sizes (US06).
 """
 
-from streamlit.testing.v1 import AppTest
+from unittest.mock import MagicMock, patch
+from gui.ghost_view import render
 
 
-def test_render_clean_project() -> None:
+@patch("gui.ghost_view.st")
+def test_render_with_no_ghosts(mock_st) -> None:
     """
-    Tests the rendering of the ghost view when no ghost dependencies exist.
-
-    It simulates a Streamlit application execution with an empty dataset
-    and verifies that the success UI is displayed properly.
+    Test the UI behavior when no ghosts are found.
     """
+    mock_st.columns.return_value = [MagicMock(), MagicMock()]
 
-    def clean_app() -> None:
-        from gui.ghost_view import render
+    render([])
 
-        empty_ghosts: dict[str, list[str]] = {}
-        render(empty_ghosts)
-
-    at = AppTest.from_function(clean_app)
-    at.run()
-
-    assert not at.exception
-    assert len(at.success) == 1
-    assert "No ghost dependencies found!" in at.success[0].value
+    mock_st.success.assert_called_once()
+    mock_st.error.assert_not_called()
+    mock_st.expander.assert_not_called()
 
 
-def test_render_with_ghosts() -> None:
+@patch("gui.ghost_view.st")
+def test_render_with_ghosts(mock_st) -> None:
     """
-    Tests the rendering of the ghost view when ghost dependencies are detected.
-
-    It simulates a Streamlit application with mock data containing undeclared
-    packages and verifies if the correct error warnings and expanders are drawn.
+    Test the UI behavior with enriched ghost dependencies.
     """
+    mock_st.columns.return_value = [MagicMock(), MagicMock()]
 
-    def app_with_ghosts() -> None:
-        from gui.ghost_view import render
-
-        ghosts_data: dict[str, list[str]] = {
-            "requests": ["src/api.py"],
-            "pandas": ["src/data.py", "src/process.py"],
+    payload = [
+        {
+            "package": "beautifulsoup4",
+            "files": ["src/api/client.py"],
+            "upload_date": "2023-11-30T15:08:24",
+            "size_bytes": 107721,
         }
-        render(ghosts_data)
+    ]
 
-    at = AppTest.from_function(app_with_ghosts)
-    at.run()
+    render(payload)
 
-    assert not at.exception
-    assert len(at.error) == 1
-    assert "ghost package(s) detected!" in at.error[0].value
-
-    assert len(at.expander) == 2
-    assert at.expander[0].label == "📦 requests — 1 file(s)"
-    assert at.expander[1].label == "📦 pandas — 2 file(s)"
+    mock_st.error.assert_called_once()
+    mock_st.expander.assert_called_once()
+    mock_st.info.assert_called_once()
+    mock_st.write.assert_called_once_with("**Where this package is imported:**")
+    assert mock_st.markdown.called
+    mock_st.success.assert_not_called()

@@ -10,20 +10,37 @@ from dephunter.constants import PACKAGE_ALIASES
 
 def normalize_package(name: str) -> str:
     """
-    Standardizes the package name for safe comparisons.
-    1. 'os.path' -> 'os'
-    2. 'Pandas' -> 'pandas'
-    3. 'sklearn' -> 'scikit-learn'
-    4. 'celery[redis]' -> 'celery'
-    5. 'python-dotenv' -> 'python_dotenv'
+    Standardizes a package name for safe downstream comparisons.
+
+    Applies the following transformations in order:
+        1. Strips extras syntax:        'celery[redis]'       -> 'celery'
+        2. Lowercases and strips:       'Pandas'              -> 'pandas'
+        3. Replaces hyphens:            'python-dotenv'       -> 'python_dotenv'
+        4. Resolves known aliases:      'sklearn'             -> 'scikit_learn'
+        5. Falls back to base segment:  'os.path'             -> 'os'
+
+    Note: Namespace packages (e.g., 'google.cloud.storage') are resolved via
+    PACKAGE_ALIASES using the full underscored key ('google_cloud_storage')
+    before falling back to the base segment ('google').
+
+    Args:
+        name: The raw package or import name to normalize.
+
+    Returns:
+        The normalized package name as a lowercase, hyphen-free string,
+        or an empty string if the input is empty.
     """
     if not name:
         return ""
 
+    # Step 1-3: strip extras, lowercase, remove hyphens
     clean_name = name.split("[")[0].lower().strip().replace("-", "_")
 
+    # Step 4: attempt full-name alias lookup (handles namespace packages
+    # like 'google_cloud_storage' when dots have been replaced upstream)
     if clean_name in PACKAGE_ALIASES:
         return PACKAGE_ALIASES[clean_name].lower().replace("-", "_")
 
+    # Step 5: fall back to the top-level segment and try alias again
     base_name = clean_name.split(".")[0]
     return PACKAGE_ALIASES.get(base_name, base_name).lower().replace("-", "_")
