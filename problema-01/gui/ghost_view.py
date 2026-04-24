@@ -5,29 +5,54 @@ Module responsible for rendering the Ghost Dependencies view.
 import streamlit as st
 
 
-def render(ghosts_dict: dict[str, list[str]]):
+def render(ghosts_dict: dict[str, list[str]]) -> None:
     """
-    Renders the ghost dependencies tab in the interface.
-    
+    Renders the Ghost Dependencies tab with found packages and their file locations.
+
+    Displays a counter of ghost packages found, an explanation card, and for each
+    ghost package an expandable list of files where it was imported.
+
     Args:
-        ghosts_dict (dict): Dictionary in the format { "package_name": ["file1.py", "file2.py"] }
+        ghosts_dict: dictionary where keys are package names and values are
+                     lists of file paths where the package was imported.
     """
-    st.subheader("👻 Ghost Dependencies")
-    st.markdown(
-        "Packages that are being **imported and used in the code**, "
-        "but **WERE NOT declared** in the configuration files (e.g., `pyproject.toml` or `requirements.txt`)."
-    )
-    st.divider() 
+    total = len(ghosts_dict)
+
+    col1, col2 = st.columns([1, 3])
+    with col1:
+        st.markdown(
+            f"""
+        <div class="info-card" style="text-align:center">
+            <div class="info-card-label">
+                <i class="fa-solid fa-ghost"></i> Ghosts Found
+            </div>
+            <div style="font-size:2.5rem;font-weight:700;color:#e2e8f0">{total}</div>
+        </div>
+        """,
+            unsafe_allow_html=True,
+        )
+    with col2:
+        st.markdown(
+            """
+        <div class="info-card">
+            <div class="info-card-label">What are Ghosts?</div>
+            <div class="info-card-text">Packages <strong class="purple">imported in code</strong> but never declared in config files.</div>
+        </div>
+        """,
+            unsafe_allow_html=True,
+        )
+
+    st.divider()
 
     if not ghosts_dict:
-        st.success("✅ Excellent! No ghost dependencies were found in your project. All imports are correctly declared.")
-        return 
+        st.success("✅ No ghost dependencies found!")
+        return
 
-    st.error(f"🚨 Attention: **{len(ghosts_dict)}** ghost packages were found that may break the project on other machines!")
+    st.error(f"🚨 {total} ghost package(s) detected!")
 
-    for ghost_package, files_list in ghosts_dict.items():
-        with st.expander(f"📦 {ghost_package}"):
-            st.markdown("**Files where this package was imported:**")
-            
-            for file_path in files_list:
-                st.code(file_path, language="text")
+    for package, files in ghosts_dict.items():
+        with st.expander(f"📦 {package} — {len(files)} file(s)"):
+            for f in files:
+                st.markdown(
+                    f'<div class="ghost-filepath">📄 {f}</div>', unsafe_allow_html=True
+                )
