@@ -1,8 +1,8 @@
 """
 Test module for the Sidebar View using Streamlit AppTest.
 
-Ensures that the configuration panel, project information, and
-control buttons render correctly and respond to user interaction.
+Ensures that the project information and control buttons
+render correctly and respond to user interaction.
 """
 
 from streamlit.testing.v1 import AppTest
@@ -11,38 +11,37 @@ from streamlit.testing.v1 import AppTest
 def test_sidebar_rendering_and_interaction() -> None:
     """
     Tests the basic rendering of the sidebar and the behavior of the
-    analysis settings expander, checkboxes, and custom folder input.
+    about expander and buttons.
     """
 
     def sidebar_app() -> None:
         import streamlit as st
         from gui.sidebar_view import render
 
-        if "paths_to_ignore" not in st.session_state:
-            st.session_state.paths_to_ignore = ["tests", "docs", ".venv", "__pycache__"]
+        # Setup minimal state required for the sidebar to render
         if "analysis_results" not in st.session_state:
             st.session_state.analysis_results = None
+        if "current_file" not in st.session_state:
+            st.session_state.current_file = None
+        if "use_demo" not in st.session_state:
+            st.session_state.use_demo = False
 
         render()
 
     at = AppTest.from_function(sidebar_app)
     at.run()
 
-    # 1. Verifica se renderizou sem erros
+    # 1. Check if it rendered without errors
     assert not at.exception
 
-    # 2. Verifica os expanders na sidebar com os labels corretos
-    assert len(at.sidebar.expander) >= 2
-    assert at.sidebar.expander[0].label == "Analysis Settings"
-    assert at.sidebar.expander[1].label == "About DepHunter"
+    # 2. Check the expander in the sidebar with the correct label
+    assert len(at.sidebar.expander) >= 1
+    assert at.sidebar.expander[0].label == "About DepHunter"
 
-    # 3. Verifica o campo de texto para pasta customizada dentro do expander
-    assert len(at.sidebar.text_input) > 0
-    assert at.sidebar.text_input[0].label == "Add custom folder:"
+    # 3. Check that there are no custom folder inputs or checkboxes anymore (SRP applied)
+    assert len(at.sidebar.text_input) == 0
+    assert len(at.sidebar.checkbox) == 0
 
-    # 4. Verifica que os checkboxes das pastas padrão foram renderizados
-    assert len(at.sidebar.checkbox) > 0
-
-    # 5. Verifica o botão de demo
+    # 4. Check the demo button
     assert len(at.sidebar.button) > 0
-    assert at.sidebar.button[0].label == "🚀 Start Demo Analysis"
+    assert at.sidebar.button[0].label == "Start Demo Analysis"

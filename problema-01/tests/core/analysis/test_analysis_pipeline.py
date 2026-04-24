@@ -19,11 +19,11 @@ from dephunter.analysis.analysis_pipeline import run_analysis
 @patch("dephunter.analysis.analysis_pipeline.filter_import_map")
 @patch("dephunter.analysis.analysis_pipeline.analyze_native")
 def test_run_analysis_orchestration(
-        mock_analyze_native,
-        mock_filter_import_map,
-        mock_analyze_zombies,
-        mock_analyze_ghosts,
-        mock_analyze_outdated,
+    mock_analyze_native,
+    mock_filter_import_map,
+    mock_analyze_zombies,
+    mock_analyze_ghosts,
+    mock_analyze_outdated,
 ) -> None:
     """
     Test the happy path of the analysis orchestration.
@@ -55,11 +55,10 @@ def test_run_analysis_orchestration(
         installed_versions_dict=mock_installed_dict,
         used_dependencies_raw=mock_used_raw,
         import_map=mock_import_map,
+        dynamic_local_modules=set(),
     )
 
     # 3. ASSERT: Verify if the pipeline did its job correctly
-
-    # Check if the final dictionary has the exact expected keys and values
     assert isinstance(result, dict)
     assert "zombies" in result
     assert "ghosts" in result
@@ -70,8 +69,10 @@ def test_run_analysis_orchestration(
     assert len(result["outdated"]) == 1
 
     # Check if the pipeline called the data cleaning functions with the raw data
-    mock_analyze_native.assert_called_once_with(mock_used_raw, mock_project_name)
-    mock_filter_import_map.assert_called_once_with(mock_import_map, mock_project_name)
+    mock_analyze_native.assert_called_once_with(mock_used_raw, mock_project_name, set())
+    mock_filter_import_map.assert_called_once_with(
+        mock_import_map, mock_project_name, set()
+    )
 
     # Check if the pipeline passed the *cleaned* data to the analyzers, not the raw data
     mock_analyze_zombies.assert_called_once_with(
@@ -91,11 +92,11 @@ def test_run_analysis_orchestration(
 @patch("dephunter.analysis.analysis_pipeline.filter_import_map")
 @patch("dephunter.analysis.analysis_pipeline.analyze_native")
 def test_run_analysis_with_pypi_failure(
-        mock_analyze_native,
-        mock_filter_import_map,
-        mock_analyze_zombies,
-        mock_analyze_ghosts,
-        mock_analyze_outdated,
+    mock_analyze_native,
+    mock_filter_import_map,
+    mock_analyze_zombies,
+    mock_analyze_ghosts,
+    mock_analyze_outdated,
 ) -> None:
     """
     Test the Fault Tolerance of the pipeline (Sad Path).
@@ -107,13 +108,11 @@ def test_run_analysis_with_pypi_failure(
     mock_declared_list = ["requests"]
     mock_installed_dict = {"requests": "2.31.0"}
 
-    # Simulating a normal execution for static analysis
     mock_analyze_native.return_value = ["requests"]
     mock_filter_import_map.return_value = {"requests": ["main.py"]}
     mock_analyze_zombies.return_value = []
     mock_analyze_ghosts.return_value = {}
 
-    # THE TRICK: Force the PyPI mock to throw an error instead of returning data
     mock_analyze_outdated.side_effect = Exception("Connection Timeout with PyPI")
 
     # 2. ACT
@@ -123,14 +122,12 @@ def test_run_analysis_with_pypi_failure(
         installed_versions_dict=mock_installed_dict,
         used_dependencies_raw=["requests"],
         import_map={"requests": ["main.py"]},
+        dynamic_local_modules=set(),
     )
 
     # 3. ASSERT
-    # The pipeline MUST survive and return the results for zombies and ghosts
     assert result["zombies"] == []
     assert result["ghosts"] == {}
-
-    # The outdated list MUST be empty because the try/except block handled the crash
     assert result["outdated"] == []
 
 
@@ -140,11 +137,11 @@ def test_run_analysis_with_pypi_failure(
 @patch("dephunter.analysis.analysis_pipeline.filter_import_map")
 @patch("dephunter.analysis.analysis_pipeline.analyze_native")
 def test_run_analysis_with_empty_project(
-        mock_analyze_native,
-        mock_filter_import_map,
-        mock_analyze_zombies,
-        mock_analyze_ghosts,
-        mock_analyze_outdated,
+    mock_analyze_native,
+    mock_filter_import_map,
+    mock_analyze_zombies,
+    mock_analyze_ghosts,
+    mock_analyze_outdated,
 ) -> None:
     """
     Test the Edge Case of a project with no external dependencies (Empty State).
@@ -165,6 +162,7 @@ def test_run_analysis_with_empty_project(
         installed_versions_dict={},
         used_dependencies_raw=[],
         import_map={},
+        dynamic_local_modules=set(),
     )
 
     # 3. ASSERT
@@ -172,6 +170,5 @@ def test_run_analysis_with_empty_project(
     assert result["ghosts"] == {}
     assert result["outdated"] == []
 
-    # Verifies if the analyzers were called with empty parameters
     mock_analyze_zombies.assert_called_once_with([], [])
     mock_analyze_outdated.assert_called_once_with({})
