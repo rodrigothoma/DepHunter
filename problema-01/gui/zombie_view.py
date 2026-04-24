@@ -1,9 +1,7 @@
 """
 Módulo de Visualização GUI dos Pacotes Zumbis.
-
-É responsável por fornecer a interface web via Streamlit, recebendo o upload
-do projeto (.zip) e orquestrando as chamadas para as pipelines de Ingestion,
-Parsing e Analysis do DepHunter.
+Responsável por renderizar a aba de "Zombies" na interface do Streamlit, exibindo os pacotes 
+que são declarados em arquivos de configuração mas nunca importados no código-fonte."
 """
 
 import streamlit as st
