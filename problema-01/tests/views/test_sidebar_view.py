@@ -10,8 +10,12 @@ from streamlit.testing.v1 import AppTest
 
 def test_sidebar_rendering_and_interaction() -> None:
     """
+<<<<<<< HEAD
     Tests the basic rendering of the sidebar and the behavior of the
     about expander and buttons.
+=======
+    Tests the basic rendering of the sidebar components and the demo button.
+>>>>>>> b8406eeec8ce3d1f603044c36a2f55e9f839a01f
     """
 
     def sidebar_app() -> None:
@@ -34,6 +38,7 @@ def test_sidebar_rendering_and_interaction() -> None:
     # 1. Check if it rendered without errors
     assert not at.exception
 
+<<<<<<< HEAD
     # 2. Check the expander in the sidebar with the correct label
     assert len(at.sidebar.expander) >= 1
     assert at.sidebar.expander[0].label == "About DepHunter"
@@ -43,5 +48,12 @@ def test_sidebar_rendering_and_interaction() -> None:
     assert len(at.sidebar.checkbox) == 0
 
     # 4. Check the demo button
+=======
+    # 2. Verifica o expander existente
+    assert len(at.sidebar.expander) == 1
+    assert at.sidebar.expander[0].label == "About DepHunter"
+
+    # 3. Verifica o botão de demo (só aparece quando não há análise em andamento)
+>>>>>>> b8406eeec8ce3d1f603044c36a2f55e9f839a01f
     assert len(at.sidebar.button) > 0
     assert at.sidebar.button[0].label == "Start Demo Analysis"
