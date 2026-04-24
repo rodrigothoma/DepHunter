@@ -54,10 +54,16 @@ def render(outdated_list: list) -> None:
         return
 
     if outdated_items:
-        clean_table = [
-            {k: v for k, v in item.items() if k != "status"} for item in outdated_items
-        ]
-        st.dataframe(clean_table, width="stretch")
+        for item in outdated_items:
+            st.markdown(
+                f"""<div class="outdated-tag">
+                    <div><span>⏳</span> <code>{item['package']}</code></div>
+                    <div class="outdated-tag-version">
+                        {item.get('current_version', '?')} → <span>{item.get('latest_version', '?')}</span>
+                    </div>
+                </div>""",
+                unsafe_allow_html=True,
+            )
 
     if not_found_items:
         with st.expander(f"⚠️ {len(not_found_items)} not found on PyPI"):

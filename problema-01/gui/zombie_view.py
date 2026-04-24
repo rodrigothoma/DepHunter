@@ -1,18 +1,18 @@
 """
-Módulo de Visualização GUI dos Pacotes Zumbis.
+Zombie Packages GUI View Module.
 
-É responsável por fornecer a interface web via Streamlit, recebendo o upload
-do projeto (.zip) e orquestrando as chamadas para as pipelines de Ingestion,
-Parsing e Analysis do DepHunter.
+Responsible for providing the web interface via Streamlit, receiving the
+project upload (.zip), and orchestrating calls to DepHunter's Ingestion,
+Parsing, and Analysis pipelines.
 """
 
 import streamlit as st
 import sys
 from pathlib import Path
 
-# Por conta do Streamlit executar scripts em um contexto isolado
-# foi injetado a raiz do projeto no sys.path para garantir que o interpretador
-# encontre os pacotes internos (dephunter) sem dar erro.
+# Because Streamlit executes scripts in an isolated context,
+# the project root was injected into sys.path to ensure the interpreter
+# finds internal packages (dephunter) without throwing an error.
 root_path = str(Path(__file__).parent.parent.resolve())
 if root_path not in sys.path:
     sys.path.insert(0, root_path)
@@ -33,7 +33,17 @@ def render(zombies_list: list[str]) -> None:
 
     col1, col2 = st.columns([1, 3])
     with col1:
-        st.metric(label="🧟 Zombies Found", value=total)
+        st.markdown(
+            f"""
+            <div class="info-card" style="text-align:center">
+                <div class="info-card-label">
+                    <i class="fa-solid fa-biohazard"></i> Zombies Found
+                </div>
+                <div style="font-size:2.5rem;font-weight:700;color:#e2e8f0">{total}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     with col2:
         st.markdown(
             """
