@@ -50,20 +50,21 @@ def run_analysis(
 
     # 1. Zombie Analysis
     print("🧟 1. Hunting for Zombie packages...")
+    # Pass the complete list of declared packages
     zombies = analyze_zombies(declared_dependencies_list, clean_used_dependencies)
 
     # 2. Ghost Analysis
     print("👻 2. Searching for Ghost packages...")
+    # Pass the complete list of declared packages
     ghosts = analyze_ghosts(declared_dependencies_list, clean_import_map)
 
-    # 3. Outdated Analysis (Now with Fault Tolerance!)
+    # 3. Outdated Analysis
     print("⏳ 3. Checking for Outdated packages...")
     try:
+        # Pass the dictionary of installed versions to the PyPI client
         outdated = analyze_outdated(installed_versions_dict)
-    except Exception as e:
-        # If the analyzer completely crashes (e.g., PyPI is down), we catch the
-        # exception and return an empty list so the rest of the app doesn't break.
-        print(f"⚠️ Warning: Outdated analysis failed: {e}")
+    except Exception as error:
+        print(f"Warning: Connection error with PyPI ({error}")
         outdated = []
 
     print("✅ Analysis finished successfully!\n")
