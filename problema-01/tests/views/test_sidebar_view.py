@@ -10,14 +10,14 @@ from streamlit.testing.v1 import AppTest
 
 def test_sidebar_rendering_and_interaction() -> None:
     """
-    Tests the basic rendering of the sidebar and the behavior of the filter mode toggle.
+    Tests the basic rendering of the sidebar and the behavior of the
+    analysis settings expander, checkboxes, and custom folder input.
     """
 
     def sidebar_app() -> None:
         import streamlit as st
         from gui.sidebar_view import render
 
-        # Simula o estado inicial necessário para a sidebar
         if "paths_to_ignore" not in st.session_state:
             st.session_state.paths_to_ignore = ["tests", "docs", ".venv", "__pycache__"]
         if "analysis_results" not in st.session_state:
@@ -31,29 +31,18 @@ def test_sidebar_rendering_and_interaction() -> None:
     # 1. Verifica se renderizou sem erros
     assert not at.exception
 
-    # 2. Verifica a existência dos componentes principais na sidebar
-    # O Streamlit trata elementos na sidebar um pouco diferente,
-    # mas expanders e headers geralmente são acessíveis globalmente no teste.
-    assert len(at.header) > 0
-    assert "⚙️ Main Menu" in at.header[0].value
+    # 2. Verifica os expanders na sidebar com os labels corretos
+    assert len(at.sidebar.expander) >= 2
+    assert at.sidebar.expander[0].label == "Analysis Settings"
+    assert at.sidebar.expander[1].label == "About DepHunter"
 
-    assert len(at.expander) >= 2
-    assert at.expander[0].label == "🛠️ Analysis Settings"
-    assert at.expander[1].label == "ℹ️ About DepHunter"
+    # 3. Verifica o campo de texto para pasta customizada dentro do expander
+    assert len(at.sidebar.text_input) > 0
+    assert at.sidebar.text_input[0].label == "Add custom folder:"
 
-    # 3. Testa a interação com o Radio Button (Default vs Custom)
-    assert len(at.radio) > 0
-    radio_widget = at.radio[0]
-    assert radio_widget.label == "Filter Mode:"
+    # 4. Verifica que os checkboxes das pastas padrão foram renderizados
+    assert len(at.sidebar.checkbox) > 0
 
-    # O valor padrão deve ser "Default" e mostrar uma mensagem info
-    assert radio_widget.value == "Default"
-    assert len(at.info) > 0
-    assert "Fixed:" in at.info[0].value
-
-    # Simula o usuário clicando na opção "Custom"
-    radio_widget.set_value("Custom").run()
-
-    # Após rodar com "Custom", o campo de texto deve aparecer
-    assert len(at.text_input) > 0
-    assert at.text_input[0].label == "Ignored directories (comma-separated):"
+    # 5. Verifica o botão de demo
+    assert len(at.sidebar.button) > 0
+    assert at.sidebar.button[0].label == "🚀 Start Demo Analysis"
