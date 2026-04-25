@@ -7,7 +7,6 @@ or removing uppercase letters) to ensure exact comparisons between analyzers.
 
 from dephunter.constants import PACKAGE_ALIASES
 
-
 def normalize_package(name: str) -> str:
     """
     Standardizes a package name for safe downstream comparisons.

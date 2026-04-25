@@ -78,7 +78,6 @@ def run_dephunter(zip_path: str, custom_paths_to_ignore: list[str] | None = None
     print("\n👻 GHOSTS (Used in code, but NOT declared):")
     if report["ghosts"]:
         for ghost in report["ghosts"]:
-            # Agora 'ghosts' é uma lista de dicionários, não mais um dict direto
             size_kb = ghost.get('size_bytes', 0) / 1024
             raw_date = ghost.get('upload_date', 'N/A')
             date_str = raw_date[:10] if raw_date != "N/A" else "N/A"

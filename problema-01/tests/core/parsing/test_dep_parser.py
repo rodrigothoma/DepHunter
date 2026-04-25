@@ -199,7 +199,7 @@ tests = ["pytest", "python-dotenv"]
 typing = ["mypy", "pyright", "typing_extensions"]
 """,
     )
-    result = read_pyproject(path)
+    result = read_pyproject(path, include_dev_groups=True)
     # Core deps
     assert "click" in result
     assert "werkzeug" in result
@@ -232,7 +232,7 @@ dev = ["ruff", {include-group = "tests"}]
 tests = ["pytest"]
 """,
     )
-    result = read_pyproject(path)
+    result = read_pyproject(path, include_dev_groups=True)
     assert "ruff" in result
     assert "pytest" in result
 
@@ -387,7 +387,8 @@ version = "2.31.0"
             "pyproject": [pyproject],
             "requirements": [requirements],
             "lockfile": [lockfile],
-        }
+        },
+        include_dev_groups=True 
     )
 
     assert "flask" in declared

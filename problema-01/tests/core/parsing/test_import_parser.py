@@ -75,3 +75,14 @@ def test_extract_python_imports_relative_import(tmp_path):
     assert isinstance(result, dict)
     assert "imports" in result
     assert isinstance(result["imports"], list)
+
+def test_extract_python_imports_namespace(tmp_path):
+    """Ensures namespace packages (with dots) are extracted without being truncated."""
+    file_path = tmp_path / "namespace.py"
+    file_path.write_text("import google.cloud.storage\nfrom azure.identity import DefaultAzureCredential")
+
+    result = extract_python_imports(str(file_path))
+    imports_found = result.get("imports", [])
+
+    assert "google.cloud.storage" in imports_found
+    assert "azure.identity" in imports_found
