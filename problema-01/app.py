@@ -55,6 +55,8 @@ def initialize_state() -> None:
         st.session_state.analysis_results = None
     if "current_file" not in st.session_state:
         st.session_state.current_file = None
+    if "active_upload" not in st.session_state:
+        st.session_state.active_upload = None
     if "uploader_key" not in st.session_state:
         st.session_state.uploader_key = 0
     if "paths_to_ignore" not in st.session_state:
@@ -232,14 +234,29 @@ def main():
         st.rerun()
 
     # Resolve which zip to use
-    if st.session_state.analysis_results is not None:
+    if st.session_state.get("analysis_results") is not None:
         uploaded_zip_path = st.session_state.current_file
+        
+    elif st.session_state.get("hunt_started"):
+        uploaded_zip_path = st.session_state.get("active_upload")
+        
     elif st.session_state.get("use_demo"):
         uploaded_zip_path = get_zip_path(demo_mode=True)
+        
     else:
         uploaded_zip_path = get_zip_path(demo_mode=False)
 
+    if not uploaded_zip_path:
+        st.session_state.hunt_started = False
+        st.session_state.active_upload = None
+        return
+
     if uploaded_zip_path:
+        if uploaded_zip_path != st.session_state.active_upload and not st.session_state.get("hunt_started"):
+            st.session_state.active_upload = uploaded_zip_path
+            st.session_state.hunt_started = False
+            st.session_state.analysis_results = None
+
         is_new_file = uploaded_zip_path != st.session_state.current_file
         has_no_results = st.session_state.analysis_results is None
 
@@ -288,20 +305,27 @@ def main():
 
                     st.markdown("<br>", unsafe_allow_html=True)
 
-                    if st.button(
-                        "Start Dependency Hunt",
-                        type="primary",
-                        use_container_width=True,
-                    ):
-                        st.session_state.hunt_started = True
-                        st.rerun()
+                    col1, col2 = st.columns([1, 1])
+                    with col1:
+                        if st.button(
+                            "Start Dependency Hunt",
+                            type="primary",
+                            use_container_width=True,
+                        ):
+                            st.session_state.hunt_started = True
+                            st.rerun()
+                    with col2:
+                        if st.button("Cancel & Go Back", type="secondary", use_container_width=True):
+                            st.session_state.uploader_key += 1
+                            st.session_state.hunt_started = False
+                            st.session_state.pop("use_demo", None)
+                            st.rerun()
             else:
                 run_analysis_ui(uploaded_zip_path)
         else:
             st.session_state.hunt_started = False
             st.session_state.use_demo = False
             render_tabs(st.session_state.analysis_results)
-
 
 if __name__ == "__main__":
     main()
