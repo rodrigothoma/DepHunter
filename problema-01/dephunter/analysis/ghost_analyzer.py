@@ -8,13 +8,13 @@ but are NOT declared in the project's configuration files.
 from dephunter.analysis.normalization import normalize_package
 
 
-def analyze_ghosts(declared_dependencies: list[str], import_map: dict) -> dict:
+def analyze_ghosts(declared_dependencies: list[str], import_map: dict[str, set[str]]) -> dict[str, list[str]]:
     """
     Identifies 'ghost' dependencies using normalized names to avoid false positives.
 
     Args:
         declared_dependencies (list[str]): List of packages declared in config files.
-        import_map (dict[str, list[str]]): Dictionary mapping raw imports to the list of files where they appear.
+        import_map (dict[str, set[str]]): Dictionary mapping raw imports to the set of files where they appear.
 
     Returns:
         dict[str, list[str]]: Dictionary mapping the normalized ghost package name to a sorted list of files.

@@ -53,10 +53,10 @@ def analyze_native(
 
 
 def filter_import_map(
-    import_map: dict[str, list[str]],
+    import_map: dict[str, set[str]],
     project_name: str,
     dynamic_local_modules: set[str],
-) -> dict[str, list[str]]:
+) -> dict[str, set[str]]:
     """
     Filters native, self, and local imports from an import map dictionary.
 
@@ -64,7 +64,7 @@ def filter_import_map(
     import map used for ghost detection.
 
     Args:
-        import_map: A dictionary mapping import names to the list of files
+        import_map: A dictionary mapping import names to the set of files
                     that contain that import.
         project_name: The name of the project being analyzed.
         dynamic_local_modules: A set of local module names to exclude.

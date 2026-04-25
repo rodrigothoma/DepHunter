@@ -18,7 +18,7 @@ def run_analysis(
     declared_dependencies_list: list[str],
     installed_versions_dict: dict[str, str],
     used_dependencies_raw: list[str],
-    import_map: dict[str, list[str]],
+    import_map: dict[str, set[str]],
     dynamic_local_modules: set[str],
 ) -> dict[str, list[dict]]:
     """
@@ -37,7 +37,7 @@ def run_analysis(
                                  version strings (e.g., {'requests': '2.31.0'}).
         used_dependencies_raw: Raw list of import names found in source code,
                                 before native/local filtering.
-        import_map: Mapping of package names to the list of files that import them.
+        import_map: Mapping of package names to the set of files that import them.
         dynamic_local_modules: Local module names detected at runtime to suppress
                                 false positive ghost reports.
 
