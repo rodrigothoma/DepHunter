@@ -56,10 +56,10 @@ def render(zombies_list: list[dict]) -> None:
         with cols[i % 3]:
             st.markdown(
                 f"""
-            <div class="zombie-tag" style="padding: 12px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 10px; background-color: #1e293b;">
-                <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 5px;">🧟 <code>{pkg_name}</code></div>
-                <div style="font-size: 0.85rem; color: #94a3b8;">📅 Released: {date_str}</div>
-                <div style="font-size: 0.85rem; color: #94a3b8;">📦 Size: {size_kb:.2f} KB</div>
+            <div class="zombie-tag">
+                <div style="font-size:1.1rem;font-weight:bold;margin-bottom:5px;">🧟 <code>{pkg_name}</code></div>
+                <div style="font-size:0.85rem;color:#94a3b8;">📅 Released: {date_str}</div>
+                <div style="font-size:0.85rem;color:#94a3b8;">📦 Size: {size_kb:.2f} KB</div>
             </div>
             """,
                 unsafe_allow_html=True,
