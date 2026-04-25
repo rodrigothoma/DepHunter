@@ -8,21 +8,20 @@ from dephunter.report.json_reporter import build_json_report, generate_json_repo
 def test_build_json_report_structure(sample_analysis_results):
     """
     Validates the JSON structure, including metadata and summary counts.
+    Ensures it handles the enriched list-of-dicts structure for all categories.
     """
     json_str = build_json_report(sample_analysis_results)
     data = json.loads(json_str)
     
-    # Check metadata
     assert "timestamp" in data
     
-    # Check summary calculation logic
     assert data["summary"]["zombies_count"] == 2
     assert data["summary"]["ghosts_count"] == 2
     assert data["summary"]["outdated_count"] == 3
     
-    # Check detailed content
-    assert "requests" in data["details"]["ghosts"]
-    assert data["details"]["zombies"][0] == "flask"
+    assert data["details"]["ghosts"][0]["package"] == "requests"
+    assert data["details"]["zombies"][0]["package"] == "flask"
+    assert data["details"]["zombies"][0]["size_bytes"] == 10240
 
 
 def test_generate_json_report_file_creation(sample_analysis_results, tmp_path):
