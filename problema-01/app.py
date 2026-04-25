@@ -74,7 +74,7 @@ def get_zip_path(demo_mode: bool) -> str | None:
     Returns the path of the zip file to be analyzed based on the selected mode.
 
     Args:
-        demo_mode (bool): Flag indicating if the application is running in demo mode.
+        demo_mode: Flag indicating if the application is running in demo mode.
 
     Returns:
         str | None: The path to the ZIP file, or None if no file is available/uploaded.
@@ -90,9 +90,6 @@ def get_zip_path(demo_mode: bool) -> str | None:
 def run_analysis_ui(uploaded_zip_path: str) -> None:
     """
     Executes the analysis step-by-step with refined visual progress feedback.
-
-    Args:
-        uploaded_zip_path (str): The file path to the uploaded ZIP archive.
     """
     is_new_file = uploaded_zip_path != st.session_state.current_file
     has_no_results = st.session_state.analysis_results is None
@@ -101,7 +98,6 @@ def run_analysis_ui(uploaded_zip_path: str) -> None:
         progress_placeholder = st.empty()
 
         try:
-            # Initial State
             render_progress(
                 progress_placeholder,
                 "waiting",
@@ -182,13 +178,7 @@ def run_analysis_ui(uploaded_zip_path: str) -> None:
 
 
 def render_tabs(results: dict[str, Any]) -> None:
-    """
-    Renders metrics, alerts, and analysis results into separate UI tabs.
-
-    Args:
-        results (dict[str, Any]): The analysis results dictionary containing
-            zombies, ghosts, outdated packages, and shadowed modules.
-    """
+    """Renders metrics, alerts, and analysis results into separate UI tabs."""
     render_metrics(results)
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -233,99 +223,126 @@ def main():
         st.session_state.use_demo = True
         st.rerun()
 
+    # Top-level placeholders — chamando .empty() neles os remove completamente do DOM.
+    upload_container = st.empty()
+    config_container = st.empty()
+
     # Resolve which zip to use
     if st.session_state.get("analysis_results") is not None:
         uploaded_zip_path = st.session_state.current_file
-        
+
     elif st.session_state.get("hunt_started"):
         uploaded_zip_path = st.session_state.get("active_upload")
-        
+
     elif st.session_state.get("use_demo"):
         uploaded_zip_path = get_zip_path(demo_mode=True)
-        
+
     else:
-        uploaded_zip_path = get_zip_path(demo_mode=False)
+        with upload_container:
+            uploaded_zip_path = get_zip_path(demo_mode=False)
 
     if not uploaded_zip_path:
         st.session_state.hunt_started = False
         st.session_state.active_upload = None
         return
 
-    if uploaded_zip_path:
-        if uploaded_zip_path != st.session_state.active_upload and not st.session_state.get("hunt_started"):
-            st.session_state.active_upload = uploaded_zip_path
-            st.session_state.hunt_started = False
-            st.session_state.analysis_results = None
+    if (
+        uploaded_zip_path != st.session_state.active_upload
+        and not st.session_state.get("hunt_started")
+    ):
+        st.session_state.active_upload = uploaded_zip_path
+        st.session_state.hunt_started = False
+        st.session_state.analysis_results = None
 
-        is_new_file = uploaded_zip_path != st.session_state.current_file
-        has_no_results = st.session_state.analysis_results is None
+    is_new_file = uploaded_zip_path != st.session_state.current_file
+    has_no_results = st.session_state.analysis_results is None
 
-        if is_new_file or has_no_results:
-            if not st.session_state.hunt_started:
-                config_placeholder = st.empty()
+    if is_new_file or has_no_results:
+        if not st.session_state.hunt_started:
+            # ── CONFIG SCREEN ──────────────────────────────────────────────
+            with config_container.container():
+                st.markdown("---")
+                st.markdown("### ⚙️ Analysis Configuration")
 
-                with config_placeholder.container():
-                    st.markdown("---")
-                    st.markdown("### ⚙️ Analysis Configuration")
+                project_folders = peek_project_folders(uploaded_zip_path)
 
-                    project_folders = peek_project_folders(uploaded_zip_path)
-
-                    if project_folders:
-                        st.write(
-                            "We peeked inside your ZIP. Select the folders the engine should ignore:"
-                        )
-                        pre_selected = [
-                            p for p in project_folders if p in DEFAULT_PATHS_TO_IGNORE
-                        ]
-                        ignored = st.multiselect(
-                            "Directories to exclude (e.g., tests, docs, venvs):",
-                            options=project_folders,
-                            default=pre_selected,
-                        )
-                        st.session_state.paths_to_ignore = ignored
-                    else:
-                        st.warning(
-                            "Could not preview folders. Default filters will be applied."
-                        )
-
-                    st.markdown("<br>", unsafe_allow_html=True)
-
-                    # --- Dev groups toggle ---
-                    st.session_state.include_dev_groups = st.checkbox(
-                        "Include dev/CI dependency groups (`[dependency-groups]`)",
-                        value=False,
-                        help=(
-                            "When enabled, groups like `tests`, `docs`, `typing`, `pre-commit` "
-                            "declared in `[dependency-groups]` are included in the analysis. "
-                            "This will increase the zombie count for tool packages (pytest, ruff, "
-                            "sphinx, mypy...) that are never imported in runtime code. "
-                            "Leave unchecked for a runtime-only analysis."
-                        ),
+                if project_folders:
+                    st.write(
+                        "We peeked inside your ZIP. Select the folders the engine should ignore:"
+                    )
+                    pre_selected = [
+                        p for p in project_folders if p in DEFAULT_PATHS_TO_IGNORE
+                    ]
+                    ignored = st.multiselect(
+                        "Directories to exclude (e.g., tests, docs, venvs):",
+                        options=project_folders,
+                        default=pre_selected,
+                    )
+                    st.session_state.paths_to_ignore = ignored
+                else:
+                    st.warning(
+                        "Could not preview folders. Default filters will be applied."
                     )
 
-                    st.markdown("<br>", unsafe_allow_html=True)
+                st.markdown("<br>", unsafe_allow_html=True)
 
-                    col1, col2 = st.columns([1, 1])
-                    with col1:
-                        if st.button(
-                            "Start Dependency Hunt",
-                            type="primary",
-                            use_container_width=True,
-                        ):
-                            st.session_state.hunt_started = True
-                            st.rerun()
-                    with col2:
-                        if st.button("Cancel & Go Back", type="secondary", use_container_width=True):
-                            st.session_state.uploader_key += 1
-                            st.session_state.hunt_started = False
-                            st.session_state.pop("use_demo", None)
-                            st.rerun()
-            else:
-                run_analysis_ui(uploaded_zip_path)
+                st.session_state.include_dev_groups = st.checkbox(
+                    "Include dev/CI dependency groups (`[dependency-groups]`)",
+                    value=False,
+                    help=(
+                        "When enabled, groups like `tests`, `docs`, `typing`, `pre-commit` "
+                        "declared in `[dependency-groups]` are included in the analysis. "
+                        "This will increase the zombie count for tool packages (pytest, ruff, "
+                        "sphinx, mypy...) that are never imported in runtime code. "
+                        "Leave unchecked for a runtime-only analysis."
+                    ),
+                )
+
+                st.markdown("<br>", unsafe_allow_html=True)
+
+                col1, col2 = st.columns([1, 1])
+                with col1:
+                    if st.button(
+                        "Start Dependency Hunt",
+                        type="primary",
+                        use_container_width=True,
+                    ):
+                        st.session_state.hunt_started = True
+                        st.rerun()
+                with col2:
+                    if st.button(
+                        "Cancel & Go Back", type="secondary", use_container_width=True
+                    ):
+                        st.session_state.uploader_key += 1
+                        st.session_state.hunt_started = False
+                        st.session_state.active_upload = None
+                        st.session_state.pop("use_demo", None)
+                        st.rerun()
         else:
-            st.session_state.hunt_started = False
-            st.session_state.use_demo = False
-            render_tabs(st.session_state.analysis_results)
+            # ── ANALYSIS SCREEN ────────────────────────────────────────────
+            # Esvazia os containers — upload e config desaparecem do DOM por completo.
+            upload_container.empty()
+            config_container.empty()
+
+            if st.button(
+                "↩ Cancel & Go Back", type="secondary", use_container_width=False
+            ):
+                st.session_state.hunt_started = False
+                st.session_state.analysis_results = None
+                st.session_state.active_upload = None
+                st.session_state.uploader_key += 1
+                st.session_state.pop("use_demo", None)
+                st.rerun()
+
+            run_analysis_ui(uploaded_zip_path)
+    else:
+        # ── RESULTS SCREEN ─────────────────────────────────────────────────
+        st.session_state.hunt_started = False
+        st.session_state.use_demo = False
+        upload_container.empty()
+        config_container.empty()
+        render_tabs(st.session_state.analysis_results)
+
 
 if __name__ == "__main__":
     main()

@@ -34,6 +34,7 @@ def analyze_native(
     """
     native_libs = sys.stdlib_module_names
     normalized_project = normalize_package(project_name)
+    normalized_local_modules = {normalize_package(m) for m in dynamic_local_modules}
     clean_imports = []
 
     for imp in raw_imports:
@@ -42,7 +43,7 @@ def analyze_native(
         if (
             norm_imp in native_libs
             or norm_imp == normalized_project
-            or norm_imp in dynamic_local_modules
+            or norm_imp in normalized_local_modules
             or imp.startswith("_")
         ):
             continue
@@ -75,6 +76,7 @@ def filter_import_map(
     """
     native_libs = sys.stdlib_module_names
     normalized_project = normalize_package(project_name)
+    normalized_local_modules = {normalize_package(m) for m in dynamic_local_modules}
 
     clean_map: dict[str, list[str]] = {}
     for imp, files in import_map.items():
@@ -83,7 +85,7 @@ def filter_import_map(
         if (
             norm_imp in native_libs
             or norm_imp == normalized_project
-            or norm_imp in dynamic_local_modules
+            or norm_imp in normalized_local_modules
             or imp.startswith("_")
         ):
             continue

@@ -143,3 +143,47 @@ def test_filter_import_map_empty_returns_empty():
     """An empty import map must produce an empty result."""
     result = filter_import_map({}, "myproject", set())
     assert result == {}
+
+
+# ---------------------------------------------------------------------------
+# Normalization of dynamic_local_modules (bug fix)
+# ---------------------------------------------------------------------------
+
+
+def test_filters_local_module_with_uppercase():
+    """
+    Local modules with uppercase names must still be filtered correctly.
+    Before the fix, 'MyModule' in dynamic_local_modules was compared raw
+    against norm_imp (already lowercased), causing false ghost positives.
+    """
+    raw = ["MyModule", "requests"]
+    local_modules = {"MyModule"}
+    result = analyze_native(raw, "myproject", local_modules)
+    assert "MyModule" not in result
+    assert "requests" in result
+
+
+def test_filters_local_module_with_hyphen():
+    """
+    Local modules with hyphens must be normalized before comparison.
+    'My-Module' normalizes to 'my_module', so it must match correctly.
+    """
+    raw = ["My-Module", "flask"]
+    local_modules = {"My-Module"}
+    result = analyze_native(raw, "myproject", local_modules)
+    assert "My-Module" not in result
+    assert "flask" in result
+
+
+def test_filter_import_map_normalizes_local_modules():
+    """
+    filter_import_map must normalize dynamic_local_modules before comparing,
+    so uppercase or hyphenated local module names don't leak as ghost entries.
+    """
+    import_map = {
+        "MyUtils": ["src/main.py"],
+        "requests": ["src/api.py"],
+    }
+    result = filter_import_map(import_map, "myproject", {"MyUtils"})
+    assert "MyUtils" not in result
+    assert "requests" in result

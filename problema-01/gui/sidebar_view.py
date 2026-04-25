@@ -57,11 +57,6 @@ def render() -> bool:
             demo_mode = st.button("Start Demo Analysis")
         else:
             demo_mode = False
-        
-        if st.session_state.get("use_demo") and st.session_state.get("analysis_results") is None:
-            if st.button("❌ Cancel Demo", type="secondary"):
-                st.session_state.pop("use_demo", None)
-                st.rerun()
 
         if st.session_state.get("analysis_results") is not None:
             if st.button("🔄 Analyze New Project", type="primary"):
@@ -70,18 +65,18 @@ def render() -> bool:
                     "current_file",
                     "last_uploaded_name",
                     "temp_zip_path",
-                    "use_demo",               
-                    "analysis_started",       
-                    "paths_to_ignore",        
-                    "selected_dirs"           
+                    "use_demo",
+                    "analysis_started",
+                    "paths_to_ignore",
+                    "selected_dirs",
                 ]
-                
+
                 for key in keys_to_clear:
                     st.session_state.pop(key, None)
-                
+
                 if "uploader_key" in st.session_state:
                     st.session_state.uploader_key += 1
-                
+
                 st.rerun()
 
         return demo_mode
