@@ -37,7 +37,7 @@ def analyze_outdated(local_dependencies: dict[str, str]) -> list[dict]:
     outdated_packages: list[dict] = []
 
     for package_name, current_version in local_dependencies.items():
-        if current_version == "Unknown":
+        if current_version in ("Unknown", "Desconhecida"):
             continue
 
         try:
