@@ -91,10 +91,10 @@ streamlit run app.py
 
 The following documentation presents the core pillars, technical decisions, and guidelines that drove DepHunter's development. Check out our Wiki for more:
 
-* 🏠 **[Wiki Home](Home):** The main portal and comprehensive overview of the DepHunter project documentation.
-* 👤 **[User Stories](User-Stories-DepHunter):** The agile requirements (US01 to US07) that defined the tool's features and scope.
-* ⚙️ **[Functional Requirements](Functional-Requirements-DepHunter):** The specific technical actions, expected outcomes, and engine behaviors.
-* ⚖️ **[Implementation Rules](Implementation-Rules-DepHunter):** The technical, architectural, and integration constraints (e.g., PyPI API integration, procedural paradigm enforcement) required by the project.
-* 🧠 **[Key Concepts](Key-Concepts-DepHunter):** The foundational Software Engineering principles and theories applied in building this static analysis solution.
+* 🏠 **[Wiki Home]([Home](https://github.com/rodrigothoma/dephunter/wiki)):** The main portal and comprehensive overview of the DepHunter project documentation.
+* 👤 **[User Stories]([User-Stories-DepHunter](https://github.com/rodrigothoma/dephunter/wiki/User-Stories-DepHunter)):** The agile requirements (US01 to US07) that defined the tool's features and scope.
+* ⚙️ **[Functional Requirements]([Functional-Requirements-DepHunter](https://github.com/rodrigothoma/dephunter/wiki/Functional-Requirements-DepHunter)):** The specific technical actions, expected outcomes, and engine behaviors.
+* ⚖️ **[Implementation Rules]([Implementation-Rules-DepHunter](https://github.com/rodrigothoma/dephunter/wiki/Implementation-Rules-DepHunter)):** The technical, architectural, and integration constraints (e.g., PyPI API integration, procedural paradigm enforcement) required by the project.
+* 🧠 **[Key Concepts]([Key-Concepts-DepHunter](https://github.com/rodrigothoma/dephunter/wiki/Key-Concepts-DepHunter)):** The foundational Software Engineering principles and theories applied in building this static analysis solution.
 
 ---
